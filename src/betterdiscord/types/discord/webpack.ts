@@ -58,6 +58,8 @@ export type Options = {
     map?: Record<string, ExportedOnlyFilter>;
     /** Whether the mapper should apply to the module's declarations instead of exports */
     mapDeclarations?: boolean;
+    /** With `mapDeclarations`, search exports first, then declarations for each still-unmatched mapping. */
+    mapExports?: boolean;
 };
 
 export type LazyOptions = Options & {

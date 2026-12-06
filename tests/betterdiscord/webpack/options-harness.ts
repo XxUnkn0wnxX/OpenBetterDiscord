@@ -148,6 +148,31 @@ describe("Webpack options", () => {
         }
     });
 
+    test("combined export/declaration maps reach both owners through public search paths", async () => {
+        const member = {marker: target};
+        const exports = {A: member};
+        const hidden = () => "declaration";
+        const declarations = {privateValue: hidden};
+        const options = {map: {owner: (v: unknown) => v === member, nested: (v: unknown) => v === target, declaration: (v: unknown) => v === hidden}, mapExports: true, mapDeclarations: true, cacheId: null};
+        const whole = (value: unknown) => value === exports;
+        const child = (value: unknown) => value === member;
+        const pending = api.waitForModule<any>(whole, options);
+        await flush();
+        const module = add("12", exports, declarations);
+        publish(module);
+        const all = api.getModules<any[]>(child, {...options, defaultExport: false});
+        const [bulk] = api.getBulk<any[]>({filter: whole, ...options});
+        for (const mapped of [await pending, await api.waitForModule<any>(whole, options), api.getModule<any>(whole, options), bulk, all[0]]) {
+            expect(mapped.owner).toBe(member);
+            expect(mapped.declaration).toBe(hidden);
+        }
+        expect(api.getModule<any>(child, options)).toEqual({owner: undefined, nested: target, declaration: hidden});
+        expect(api.getModules<any[]>(child, options)[0].nested).toBe(target);
+        expect(api.getModule<any>(child, {...options, raw: true}).declaration).toBeUndefined();
+        expect(api.getModule<any>(whole, {...options, mapDeclarations: false}).declaration).toBeUndefined();
+        expect(api.getModule<any>(whole, {...options, declarationFilter: value => value === hidden})).toBe(hidden);
+    });
+
     test("filters functions by properties in destructured declarations", () => {
         const aliased = sourceFunction("function loader(){({channelId:c,guildId:g}={});}");
         const filter = Filters.byDestructure("channelId", "guildId");

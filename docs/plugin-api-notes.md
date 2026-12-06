@@ -15,6 +15,35 @@ checkout, not inferred from a version number.
 | `BdApi.Components.DropdownInput` search and multiple modes | Adopted with 1.14.6 table support; existing single-value mode remains supported. Native positioning and interaction checks are pending. | Filter choices and select multiple values. |
 | `BdApi.Plugins.openSettings` / `BdApi.Themes.openSettings` | Added during the 1.14.6 full-page settings adaptation. Focused source checks cover enabled-state and routing; native audit is pending. | Navigate to an enabled addon's existing settings panel. |
 | `BdApi.ReactUtils.rerenderComponent` | Adopted from upstream 1.14.6. The API and private scheduler discovery are present; real-client scheduler discovery and a harmless render consumer still require the final native audit. | Apply a component patch or unpatch to matching mounted fibers. |
+| [Multi-source mapping](#multi-source-mapping) | The variadic utility and Webpack option are present on `develop`. Pinned-client diagnostic pending. | Give stable names to matching properties while retaining their original owners. |
+
+## Multi-source mapping
+
+`BdApi.Utils.mapObject(...sources, mappers)` visits own enumerable properties in source order. The first match for each mapper wins. A mapped property reads from and writes through to its original owner. An unmatched name reads as `undefined`. The existing single-source form still accepts arrays as one indexed source.
+
+```js
+const settings = {a: "compact"};
+const counters = {b: 3};
+const mapped = BdApi.Utils.mapObject(settings, counters, {
+    mode: value => typeof value === "string",
+    count: value => typeof value === "number"
+});
+mapped.count = 4; // counters.b is now 4
+```
+
+For a known Discord module, pass `map`, `mapDeclarations: true` and `mapExports: true` to an option-based Webpack search. Exports are considered first, then declarations for any remaining names. For example, a plugin that already has a verified module filter and two value filters can use them together:
+
+```js
+function findComponentAndHelper(moduleFilter, componentFilter, helperFilter) {
+    return BdApi.Webpack.getModule(moduleFilter, {
+        map: {component: componentFilter, helper: helperFilter},
+        mapDeclarations: true,
+        mapExports: true
+    });
+}
+```
+
+Check each result before use. Discord can change private exports between builds. The `mapExports` flag alone leaves ordinary export mapping intact. Existing `declarationFilter` and raw member-search precedence still apply. The deprecated `getMangled` helpers have their own single-source mapping path.
 
 ## `BdApi.ReactUtils.rerenderComponent`
 

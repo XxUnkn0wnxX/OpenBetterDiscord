@@ -32,6 +32,8 @@ The settings drawer uses the upstream 168 ms height and margin transitions with 
 
 Recovery adopts the upstream modal-closer selector from [PR 2321](https://github.com/BetterDiscord/BetterDiscord/pull/2321). In the captured Stable and Canary modal modules, the older filter also selected an earlier predicate. The isolated Webpack regression exercises the actual getter and selects the closer. Recovery reporting, attribution, native-layer fallbacks and actions retain the fork implementation. ThemeAttributes already forwards the message element key at its grouping provider and retains its own hook-safe lifecycle.
 
+The optional Webpack mapper accepts multiple live owners. Five upstream combined-search calls passed an array as one source, which mapped array indices. The shared selection in this fork passes the individual owners and preserves raw/default/declaration-filter precedence. Adapted to support Electron 35.x–37.x client modules whose declarations can be absent or contain throwing getters. Keep per-owner guarded discovery, live access and property-key callbacks until upstream handles those shapes. This capability varies by Discord module. Regression checks cover the public sync, all, bulk and lazy paths and the existing recovery decoder’s patch/unpatch path. See [plugin API examples](plugin-api-notes.md#multi-source-mapping).
+
 ## Reviewed 1.14.6 ancestry through 033d4cb1
 
 The reviewed range is `42562e12..033d4cb1`, containing 19 upstream commits. The
