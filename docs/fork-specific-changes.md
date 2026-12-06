@@ -34,6 +34,8 @@ Recovery adopts the upstream modal-closer selector from [PR 2321](https://github
 
 The optional Webpack mapper accepts multiple live owners. Five upstream combined-search calls passed an array as one source, which mapped array indices. The shared selection in this fork passes the individual owners and preserves raw/default/declaration-filter precedence. Adapted to support Electron 35.x–37.x client modules whose declarations can be absent or contain throwing getters. Keep per-owner guarded discovery, live access and property-key callbacks until upstream handles those shapes. This capability varies by Discord module. Regression checks cover the public sync, all, bulk and lazy paths and the existing recovery decoder’s patch/unpatch path. See [plugin API examples](plugin-api-notes.md#multi-source-mapping).
 
+The component ErrorBoundary adopts the upstream full, small and mini presentations, public props and statics, and retry/remount behavior. KeyboardShortcut supplies localized modifier labels. The default copy action uses the Open BetterDiscord version label with the original stack. The fork’s 1 px keyboard-focus outline owns the description button’s focus indication. The compact warning icon is a generic status glyph. The macOS DevTools shortcut is Command–Option–I with the existing setting gate. The independent application crash screen retains its OBD warning mark, attribution and report controls. [Public component examples](plugin-api-notes.md#keyboardshortcut-and-errorboundary)
+
 ## Reviewed 1.14.6 ancestry through 033d4cb1
 
 The reviewed range is `42562e12..033d4cb1`, containing 19 upstream commits. The

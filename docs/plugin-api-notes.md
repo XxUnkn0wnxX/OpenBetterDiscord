@@ -16,6 +16,30 @@ checkout, not inferred from a version number.
 | `BdApi.Plugins.openSettings` / `BdApi.Themes.openSettings` | Added during the 1.14.6 full-page settings adaptation. Focused source checks cover enabled-state and routing; native audit is pending. | Navigate to an enabled addon's existing settings panel. |
 | `BdApi.ReactUtils.rerenderComponent` | Adopted from upstream 1.14.6. The API and private scheduler discovery are present; real-client scheduler discovery and a harmless render consumer still require the final native audit. | Apply a component patch or unpatch to matching mounted fibers. |
 | [Multi-source mapping](#multi-source-mapping) | The variadic utility and Webpack option are present on `develop`. Pinned-client diagnostic pending. | Give stable names to matching properties while retaining their original owners. |
+| [KeyboardShortcut and ErrorBoundary](#keyboardshortcut-and-errorboundary) | The component and extended fallback options are present on `develop`. Isolated component checks pass. Pinned-client diagnostic pending. | Display accessible key combinations and recover an individual React subtree after an error. |
+
+## KeyboardShortcut and ErrorBoundary
+
+`BdApi.Components.KeyboardShortcut` displays an ordered list of keys and accepts a CSS class. Its modifier symbols have localized accessible labels. Register any keyboard action separately.
+
+```js
+const {React, Components} = BdApi;
+const shortcut = React.createElement(Components.KeyboardShortcut, {keys: ["⌘", "⌥", "I"]});
+```
+
+`BdApi.Components.ErrorBoundary` wraps a plugin-owned React subtree. Its default full card can show an abbreviated stack, copy the original error and retry by remounting its children. Use the small labelled icon or the mini icon for compact areas. The optional `style` prop applies to the default fallback.
+
+```js
+const {ErrorBoundary} = BdApi.Components;
+const panel = BdApi.React.createElement(ErrorBoundary, {
+    name: "Example plugin",
+    size: ErrorBoundary.Sizes.FULL,
+    showStackTrace: false,
+    showButtons: ErrorBoundary.Buttons.TRY_AGAIN
+}, BdApi.React.createElement(MyPanel));
+```
+
+`Sizes` also includes `SMALL` and `MINI`. On the full card, `showButtons` accepts `true` (both actions), `false`, `Buttons.COPY_ERROR` or `Buttons.TRY_AGAIN`. A truthy custom `fallback` takes priority and `onError` still receives the error. With `hideError` and no custom fallback, the failed subtree renders nothing. A retry can recover when the underlying condition has cleared. The application crash screen and its provider/manual reporting controls have their own lifecycle.
 
 ## Multi-source mapping
 
