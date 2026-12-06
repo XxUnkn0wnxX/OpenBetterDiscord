@@ -15,8 +15,8 @@ checkout, not inferred from a version number.
 | `BdApi.Components.DropdownInput` search and multiple modes | Adopted with 1.14.6 table support; existing single-value mode remains supported. Native positioning and interaction checks are pending. | Filter choices and select multiple values. |
 | `BdApi.Plugins.openSettings` / `BdApi.Themes.openSettings` | Added during the 1.14.6 full-page settings adaptation. Focused source checks cover enabled-state and routing; native audit is pending. | Navigate to an enabled addon's existing settings panel. |
 | `BdApi.ReactUtils.rerenderComponent` | Adopted from upstream 1.14.6. The API and private scheduler discovery are present; real-client scheduler discovery and a harmless render consumer still require the final native audit. | Apply a component patch or unpatch to matching mounted fibers. |
-| [Multi-source mapping](#multi-source-mapping) | The variadic utility and Webpack option are present on `develop`. Pinned-client diagnostic pending. | Give stable names to matching properties while retaining their original owners. |
-| [KeyboardShortcut and ErrorBoundary](#keyboardshortcut-and-errorboundary) | The component and extended fallback options are present on `develop`. Isolated component checks pass. Pinned-client diagnostic pending. | Display accessible key combinations and recover an individual React subtree after an error. |
+| [Multi-source mapping](#multi-source-mapping) | Verified on Discord Stable with Electron 37.6.0. The audit checked write-through on plugin-owned objects and matched real Discord export and declaration owners. | Give stable names to matching properties while retaining their original owners. |
+| [KeyboardShortcut and ErrorBoundary](#keyboardshortcut-and-errorboundary) | Verified on Discord Stable with Electron 37.6.0. The audit rendered modifier labels and eight error fallback cases. Copy, Retry and keyboard focus were checked manually. | Display accessible key combinations and recover an individual React subtree after an error. |
 
 ## KeyboardShortcut and ErrorBoundary
 
