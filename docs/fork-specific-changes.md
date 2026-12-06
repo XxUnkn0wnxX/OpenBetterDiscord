@@ -30,6 +30,8 @@ Integration sections retain their original evidence and revision context.
 
 The settings drawer uses the upstream 168 ms height and margin transitions with the matching expansion cleanup timer. Its callback and collapse sequence are preserved. Startup removes its one-shot connection callback on the first delivery and retains the already-connected path. A focused execution check exercised both startup paths and both drawer directions, including callback identity and style cleanup.
 
+Recovery adopts the upstream modal-closer selector from [PR 2321](https://github.com/BetterDiscord/BetterDiscord/pull/2321). In the captured Stable and Canary modal modules, the older filter also selected an earlier predicate. The isolated Webpack regression exercises the actual getter and selects the closer. Recovery reporting, attribution, native-layer fallbacks and actions retain the fork implementation. ThemeAttributes already forwards the message element key at its grouping provider and retains its own hook-safe lifecycle.
+
 ## Reviewed 1.14.6 ancestry through 033d4cb1
 
 The reviewed range is `42562e12..033d4cb1`, containing 19 upstream commits. The

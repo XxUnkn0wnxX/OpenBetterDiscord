@@ -1,4 +1,5 @@
 import {afterEach, beforeEach, describe, expect, mock, test} from "bun:test";
+import {readFileSync} from "node:fs";
 import type {Webpack} from "@typed/discord";
 
 const moduleCache: Record<string, Webpack.Module> = {};
@@ -20,6 +21,7 @@ mock.module("@utils/react", () => ({getType: (value: unknown) => value}));
 // Real matching, mapping, filters, lazy batching and legacy helpers; no Discord startup or disk cache.
 const searching = await import("../../../src/betterdiscord/webpack/searching");
 const utilities = await import("../../../src/betterdiscord/webpack/utilities");
+const {getBySource} = await import("../../../src/betterdiscord/webpack/webpack");
 const lazy = await import("../../../src/betterdiscord/webpack/lazy");
 const Filters = await import("../../../src/betterdiscord/webpack/filter");
 mock.module("@webpack", () => ({...searching, ...utilities, ...lazy, Filters, modules: sources, Stores: {}, getStore: () => undefined}));
@@ -63,6 +65,19 @@ afterEach(() => {
 });
 
 describe("Webpack options", () => {
+    test("recovery selects the modal closer even when the earlier predicate shares its loop", () => {
+        const predicate = sourceFunction("function(e){let t=A.getState();for(let n of t)if(!e.has(n.key))return true;}");
+        const closer = sourceFunction("function(){let e=A.getState();for(let t in e)for(let n of e[t])h(n.key,t)}");
+        add("192308", {PD: predicate, s7: closer});
+        sources["192308"] = sourceFunction("?.stackNextByDefault") as unknown as Webpack.RawModule;
+        const source = readFileSync(new URL("../../../src/betterdiscord/ui/modals.ts", import.meta.url), "utf8");
+        const getter = source.slice(source.indexOf("    static get ModalActions()"), source.indexOf("    static default("));
+        const compiled = new Bun.Transpiler({loader: "ts"}).transformSync(`class Modals { ${getter} }; return Modals;`);
+        // eslint-disable-next-line no-new-func
+        const modals = new Function("getBySource", "Filters", compiled)(getBySource, Filters);
+        expect(modals.ModalActions.closeAllModals).toBe(closer);
+    });
+
     test("returns actual export, member and guarded single-read declaration owners", () => {
         const exports = {member: target};
         const module = add("1", exports);
