@@ -4,7 +4,7 @@ Optional APIs that can simplify plugin code, documented separately from the
 fork's implementation contracts. Availability below is verified against this
 checkout, not inferred from a version number.
 
-**On this page:** [Component rerendering](#bdapireactutilsrerendercomponent) · [Addon settings](#addon-settings-navigation) · [Tables and dropdowns](#table-settings-and-dropdown-inputs) · [Typed `getById`](#typed-bdapiwebpackgetbyid) · [`byDestructure`](#bdapiwebpackfiltersbydestructure) · [`loadEntry`](#bdapiutilsloadentry) · [Maintaining these notes](#keeping-these-notes-current)
+[Multi-source mapping](#multi-source-mapping) · [KeyboardShortcut and ErrorBoundary](#keyboardshortcut-and-errorboundary) · [Component rerendering](#bdapireactutilsrerendercomponent) · [Addon settings](#addon-settings-navigation) · [Tables and dropdowns](#table-settings-and-dropdown-inputs) · [Typed `getById`](#typed-bdapiwebpackgetbyid) · [`byDestructure`](#bdapiwebpackfiltersbydestructure) · [`loadEntry`](#bdapiutilsloadentry) · [Maintaining these notes](#keeping-these-notes-current)
 
 | API | Availability in this checkout | What it is for |
 | --- | --- | --- |

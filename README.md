@@ -53,7 +53,7 @@ workflow below, not upstream installer downloads.
 | Plugin loading | Disabled plugins and libraries remain disabled; libraries receive no loading bypass. |
 | Recovery reports | Drafts supported GitHub, GitLab.com and git.slowb.ro reports with Client Info; Manual report copies details when no supported source is available. |
 | Addon settings UI | Choose the upstream full-page view or a floating modal. The leading back-arrow breadcrumb returns from full-page settings to the list without closing Discord Settings. |
-| Keyboard focus | A scoped visible indicator improves keyboard-focus feedback in Open BetterDiscord controls without changing focus order. |
+| Keyboard focus | A scoped indicator covers Open BetterDiscord controls, including the component error card. |
 | Release provenance | The rolling `develop-latest` release includes the ASAR and eight-input checksums, with branch/commit build metadata. |
 
 </details>

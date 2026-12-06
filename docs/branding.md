@@ -7,6 +7,8 @@ in the TSX component, while the loading indicator uses its SVG source file.
 
 ## Client marks
 
+Plugin component error cards copy an `Open BetterDiscord` version line with the error stack. Their compact warning symbol and keyboard labels communicate status and shortcuts. The separate application recovery warning uses the existing OBD artwork.
+
 | Reference SVG | Replaces | Source component and UI use |
 | --- | --- | --- |
 | [Monochrome OBD logo](../.images/internals/brand-obd-logo-monochrome.svg) | `brand-betterdiscord-logo-monochrome.svg`: the original two-path BD artwork written in `BDLogo`, in its default mode. | [`logo.tsx`](../src/betterdiscord/ui/logo.tsx) contains the replacement paths directly. `Logo.Discord` supplies the Settings collection sidebar icon in [`settings.tsx`](../src/betterdiscord/ui/settings.tsx#L267), and the plugin/theme update notice in [`addonupdater.ts`](../src/betterdiscord/modules/addonupdater.ts#L1504) uses the filled monochrome mark. |

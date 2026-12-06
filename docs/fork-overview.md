@@ -35,7 +35,7 @@ range does not mean every version has passed native validation.
 | Disabled addon behavior | Disabled plugins and libraries stay disabled; no library receives a special loading bypass. |
 | Recovery reporting | The recovery screen can open drafts for supported GitHub, GitLab.com and git.slowb.ro (Forgejo) repositories. Reports include a collapsed Client Info block and are never submitted automatically. When no supported source is available, **Manual report** copies the formatted report and Client Info to the clipboard. |
 | Addon settings UI | The Addon Settings Location preference selects Full Page (default) or Floating Modal using the existing provider. In full-page settings, the leading back-arrow breadcrumb returns to the addon list without closing Discord Settings. |
-| Keyboard focus feedback | An optional scoped indicator makes keyboard focus easier to see in Open BetterDiscord controls without changing focus order or native UI outside Open BetterDiscord. |
+| Keyboard focus feedback | An optional scoped indicator makes keyboard focus easier to see in Open BetterDiscord controls, including the new component error card. Focus order and native Discord controls retain their existing behavior. |
 | Release provenance | The rolling `develop-latest` release includes the ASAR and checksums for all eight payload inputs. Build metadata records the branch and commit for verification and support. |
 
 Temporary optional fixes that upstream can replace are tracked in the
