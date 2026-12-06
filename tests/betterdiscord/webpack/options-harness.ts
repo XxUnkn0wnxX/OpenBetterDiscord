@@ -160,14 +160,14 @@ describe("Webpack options", () => {
         await flush();
         const module = add("12", exports, declarations);
         publish(module);
-        const all = api.getModules<any[]>(child, {...options, defaultExport: false});
+        const all = api.getModules<any[]>(child, {...options, defaultExport: false})!;
         const [bulk] = api.getBulk<any[]>({filter: whole, ...options});
         for (const mapped of [await pending, await api.waitForModule<any>(whole, options), api.getModule<any>(whole, options), bulk, all[0]]) {
             expect(mapped.owner).toBe(member);
             expect(mapped.declaration).toBe(hidden);
         }
         expect(api.getModule<any>(child, options)).toEqual({owner: undefined, nested: target, declaration: hidden});
-        expect(api.getModules<any[]>(child, options)[0].nested).toBe(target);
+        expect(api.getModules<any[]>(child, options)![0].nested).toBe(target);
         expect(api.getModule<any>(child, {...options, raw: true}).declaration).toBeUndefined();
         expect(api.getModule<any>(whole, {...options, mapDeclarations: false}).declaration).toBeUndefined();
         expect(api.getModule<any>(whole, {...options, declarationFilter: value => value === hidden})).toBe(hidden);
