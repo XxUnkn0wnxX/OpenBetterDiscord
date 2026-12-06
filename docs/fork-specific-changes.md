@@ -26,6 +26,10 @@ toolchain requirements.
 Integration sections retain their original evidence and revision context.
 [Documentation index](README.md) · [Project overview](../README.md)
 
+## Upstream development through 6c74a44e
+
+The settings drawer uses the upstream 168 ms height and margin transitions with the matching expansion cleanup timer. Its callback and collapse sequence are preserved. Startup removes its one-shot connection callback on the first delivery and retains the already-connected path. A focused execution check exercised both startup paths and both drawer directions, including callback identity and style cleanup.
+
 ## Reviewed 1.14.6 ancestry through 033d4cb1
 
 The reviewed range is `42562e12..033d4cb1`, containing 19 upstream commits. The
