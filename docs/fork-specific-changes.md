@@ -36,6 +36,8 @@ The optional Webpack mapper accepts multiple live owners. Five upstream combined
 
 The component ErrorBoundary adopts the upstream full, small and mini presentations, public props and statics, and retry/remount behavior. KeyboardShortcut supplies localized modifier labels. The default copy action uses the Open BetterDiscord version label with the original stack. The fork’s 1 px keyboard-focus outline owns the description button’s focus indication. The compact warning icon is a generic status glyph. The macOS DevTools shortcut is Command–Option–I with the existing setting gate. The independent application crash screen retains its OBD warning mark, attribution and report controls. [Public component examples](plugin-api-notes.md#keyboardshortcut-and-errorboundary)
 
+Thirty-five non-English catalogues follow the shared Crowdin updates. Existing fork-owned branding, managed-release guidance and the plugin/theme-only updater strings still take precedence. Previously empty translations that newly recommend the upstream installer, identify an upstream product update, or promise core update checks keep the existing English fallback. The 14 new component strings use English where Crowdin supplies empty translations. Some translated DevTools descriptions still show the previous shortcut. Preserve upstream ownership of ordinary translations on later reviews.
+
 ## Reviewed 1.14.6 ancestry through 033d4cb1
 
 The reviewed range is `42562e12..033d4cb1`, containing 19 upstream commits. The
