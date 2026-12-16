@@ -26,6 +26,12 @@ toolchain requirements.
 Integration sections retain their original evidence and revision context.
 [Documentation index](README.md) · [Project overview](../README.md)
 
+## Theme settings through 6ba031be
+
+The reviewed range is `6c74a44e..6ba031be` from [upstream PR #2324](https://github.com/BetterDiscord/BetterDiscord/pull/2324). The following changes use its final implementation.
+
+The scanner keeps quoted strings, escaped delimiters and nested rules intact. The parser selects named, inherited properties in winning source order, separates conditional or ambiguous declarations and reports warnings in file order. Keep the parser independent of browser registration. The scanner and parser suites passed on Bun 1.1.20, including ranges, palettes, duplicates and unnamed helpers.
+
 ## Upstream development through 6c74a44e
 
 The settings drawer uses the upstream 168 ms height and margin transitions with the matching expansion cleanup timer. Its callback and collapse sequence are preserved. Startup removes its one-shot connection callback on the first delivery and retains the already-connected path. A focused execution check exercised both startup paths and both drawer directions, including callback identity and style cleanup.
