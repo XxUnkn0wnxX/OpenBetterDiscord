@@ -80,7 +80,18 @@ fork’s dynamic anchor attachment. Removing all choices from an open list left 
 listener active and consumed the next Escape in Settings. Clear open state, query and active
 option when the list disappears. Retire this correction when upstream closes removed lists.
 The later fork focus stylesheet defers to the active-option outline to avoid outlining the
-list too. Preserve radio description aliases alongside separate option controls, finite and
+list too.
+
+**Adapted to support Electron 35.x–37.x.** A searchable dropdown keeps focus in its search
+input. On Stable with Electron 37.6.0, Arrow Down moved the active option and updated
+`aria-activedescendant`, but the upstream outline required focus on the list itself.
+Keep the active row outlined when the search input has keyboard focus. Preserve the
+upstream keyboard handler, filtering and selection behaviour. This CSS issue is independent
+of Electron version. Retire the extra selector when upstream displays the active row in
+both focus paths. The mounted regression on Bun 1.1.20 checks the outline after filtering,
+selection with Enter and movement back to the previous option.
+
+Preserve radio description aliases alongside separate option controls, finite and
 disabled slider guards and stable marker keys, the translated file picker, optional text
 input ID and label action. Mounted control, group and table checks passed on Bun 1.1.20. No
 new stylelint findings relative to the corresponding upstream or fork files.

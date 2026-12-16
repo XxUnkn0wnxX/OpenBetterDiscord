@@ -1,4 +1,5 @@
 import {afterEach, beforeEach, describe, expect, mock, test} from "bun:test";
+import {readFileSync} from "node:fs";
 import React, {act} from "react";
 import {createRoot, type Root} from "react-dom/client";
 
@@ -66,11 +67,17 @@ async function render(children: React.ReactNode) {
     await act(async () => root.render(children));
 }
 
-async function changeRange(input: HTMLInputElement, value: string) {
+async function changeInput(input: HTMLInputElement, value: string) {
     await act(async () => {
         Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(input, value);
         input.dispatchEvent(new Event("input", {bubbles: true}));
     });
+}
+
+async function pressDropdownKey(target: EventTarget, name: string) {
+    const event = new KeyboardEvent("keydown", {key: name, cancelable: true, bubbles: true});
+    await act(async () => {target.dispatchEvent(event);});
+    return event.defaultPrevented;
 }
 
 async function pressKey(type: "keydown" | "keyup", key: string) {
@@ -98,35 +105,56 @@ describe("choice setting controls", () => {
         const options = [{label: "One", value: 1}, {label: "Two", value: 2}];
         const selected: number[] = [];
         const picker = (choices = options) => <Dropdown options={choices} defaultValue={1} onChange={value => selected.push(value)} />;
-        const key = async (target: EventTarget, name: string) => {
-            const event = new KeyboardEvent("keydown", {key: name, cancelable: true, bubbles: true});
-            await act(async () => {target.dispatchEvent(event);});
-            return event.defaultPrevented;
-        };
         await render(picker());
         const button = container.querySelector("button")!;
         const list = container.querySelector<HTMLElement>("[popover]")!;
         const toggle = (newState: string) => list.dispatchEvent(Object.assign(new Event("toggle"), {newState}));
         list.hidePopover = () => {toggle("closed");};
-        expect(await key(button, "ArrowDown")).toBe(true);
+        expect(await pressDropdownKey(button, "ArrowDown")).toBe(true);
         expect(togglePopoverCalls).toEqual([true]);
         await act(async () => {toggle("open");});
         expect(document.activeElement === list).toBe(true);
-        await key(list, "End");
+        await pressDropdownKey(list, "End");
         expect(list.querySelector(".active")?.textContent).toBe("Two");
         expect(list.getAttribute("aria-activedescendant")).toBe(list.querySelector(".active")!.id);
-        await key(list, "Enter");
+        await pressDropdownKey(list, "Enter");
         expect(selected).toEqual([2]);
         expect(togglePopoverCalls).toEqual([true, false]);
         await act(async () => {toggle("closed"); toggle("open");});
         list.focus();
-        expect(await key(list, "Escape")).toBe(true);
+        expect(await pressDropdownKey(list, "Escape")).toBe(true);
         expect(document.activeElement === button).toBe(true);
         await act(async () => {toggle("open");});
         await render(picker([]));
-        expect(await key(document, "Escape")).toBe(false);
+        expect(await pressDropdownKey(document, "Escape")).toBe(false);
         await render(picker());
         expect(container.querySelector("button")?.getAttribute("aria-expanded")).toBe("false");
+    });
+
+    test("search keeps focus while the visible dropdown outline follows the option Enter selects", async () => {
+        const css = readFileSync(new URL("../../../src/betterdiscord/styles/ui/bdsettings.css", import.meta.url), "utf8");
+        const options = ["Aurora", "Dawn", "Dusk", "Night"].map(label => ({label, value: label}));
+        const changes: string[][] = [];
+        container.style.setProperty("--bd-brand", "blue");
+        await render(<>
+            <style>{css}</style>
+            <Dropdown search multiple options={options} defaultValue={[]} onChange={value => changes.push(value)} />
+        </>);
+        const list = container.querySelector<HTMLElement>("[popover]")!;
+        const search = list.querySelector("input")!;
+        await act(async () => {list.dispatchEvent(Object.assign(new Event("toggle"), {newState: "open"}));});
+        await changeInput(search, "d");
+        const [dawn, dusk] = list.querySelectorAll("li");
+        expect(await pressDropdownKey(search, "ArrowDown")).toBe(true);
+        expect(document.activeElement === search).toBe(true);
+        expect(search.getAttribute("aria-activedescendant")).toBe(dusk.id);
+        expect(getComputedStyle(dusk).outlineStyle).toBe("solid");
+        expect(getComputedStyle(dawn).outlineStyle).not.toBe("solid");
+        await pressDropdownKey(search, "Enter");
+        expect(changes).toEqual([["Dusk"]]);
+        await pressDropdownKey(search, "ArrowUp");
+        expect(getComputedStyle(dawn).outlineStyle).toBe("solid");
+        expect(getComputedStyle(dusk).outlineStyle).not.toBe("solid");
     });
 
     test("Dropdown follows controlled rerenders, stores default values, and emits scalar selections once", async () => {
@@ -178,7 +206,7 @@ describe("choice setting controls", () => {
         const changes: number[] = [];
         await render(<Slider key="uncontrolled" defaultValue={2} min={0} max={10} markers={[8]} onChange={value => changes.push(value)} />);
         const input = container.querySelector<HTMLInputElement>("input")!;
-        await changeRange(input, "4");
+        await changeInput(input, "4");
 
         const track = container.querySelector<HTMLDivElement>(".bd-slider-track")!;
         Object.defineProperty(track, "getBoundingClientRect", {configurable: true, value: () => ({left: 0, width: 100})});
@@ -323,6 +351,6 @@ test("API builders pass input props through the group but construct their own ou
     expect(container.querySelector("label")?.htmlFor).toBe(input.id);
     await act(async () => container.querySelector<HTMLButtonElement>("[data-control]")!.click());
     expect(changes).toEqual([]);
-    await changeRange(input, "After");
+    await changeInput(input, "After");
     expect(changes).toEqual([[null, "caption", "After"]]);
 });

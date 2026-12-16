@@ -199,10 +199,11 @@
   outline: none;
 }
 
-/* Only a list opened from the keyboard shows which option the arrow keys are on */
-.bd-select-options:focus-visible .bd-select-option.active {
-  outline: 2px solid var(--bd-brand);
-  outline-offset: -2px;
+/* Searchable dropdowns keep keyboard focus in the input while the active option moves. */
+.bd-select-options:focus-visible .bd-select-option.active,
+.bd-select-search:focus-visible + .bd-select-list .bd-select-option.active {
+    outline: 2px solid var(--bd-brand);
+    outline-offset: -2px;
 }
 
 .bd-setting-item .bd-select {
