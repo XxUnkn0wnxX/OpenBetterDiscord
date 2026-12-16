@@ -3,7 +3,7 @@ import path from "node:path";
 
 
 const cwd = path.join(import.meta.dir, "../../..");
-const scenarios = ["missing", "missing-setting", "saved-false", "saved-true", "legacy-store-disabled", "saved-modal", "invalid-settings-location", "reset"] as const;
+const scenarios = ["missing", "missing-setting", "saved-false", "saved-true", "legacy-store-disabled", "saved-modal", "invalid-settings-location", "reset", "development"] as const;
 
 describe("settings defaults", () => {
     for (const scenario of scenarios) {

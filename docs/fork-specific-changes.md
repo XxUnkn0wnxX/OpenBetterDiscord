@@ -19,7 +19,7 @@ toolchain requirements.
 | Required external-update features | [Provider tokens](#optional-provider-tokens-for-addon-updates), [identity-aware updater](#identity-aware-plugintheme-updater-stage-7b) |
 | Replaceable recovery enhancements | [Report controls and replacement criteria](#recovery-report-enhancements) |
 | macOS and OpenAsar | [Injection, recovery and handoff](#injection-recovery-and-openasar-handoff) |
-| Settings and UI | [Theme settings](#theme-settings-through-6ba031be), [Settings integration](#settings-integration), [Custom CSS](#custom-css), [notifications](#notification-api-and-renderer-lifecycle) |
+| Settings and UI | [Theme settings](#theme-settings-through-6ba031be), [Settings integration](#settings-integration), [Debug controls](#debug-controls-in-every-build), [Custom CSS](#custom-css), [notifications](#notification-api-and-renderer-lifecycle) |
 | Compatibility | [Runtime hardening](#runtime-compatibility-hardening), [temporary Bun pin](#temporary-bun-build-runtime-pin) |
 | Upstream maintenance | [Merge policy](#merge-policy), [source map](#source-and-commit-map), [required checks](#required-checks-after-an-overlapping-upstream-change) |
 
@@ -2818,6 +2818,22 @@ The protected settings behavior is:
   followed blindly by another fallback without risking closure of an unrelated
   modal. Continue down the hierarchy only when the current API/key is missing
   or throws.
+
+### Debug controls in every build
+
+Open BetterDiscord includes the **Debug** category in the shared settings list so
+the same seven sample controls can be checked in development and production.
+Keep the category ID, control IDs, defaults and saved values together when
+adopting upstream samples. The **Developer** switches for logging and Developer
+Tools remain independent. Keep release builds in production mode.
+
+The development panel already had inline labels before the theme settings
+merge. Missing translations returned the nonempty string `String not found!`,
+which prevented the settings store from falling back to those labels. Keep
+the heading and each control's name and note in `Collections.settings.debug`
+in the English catalogue. Accept equivalent upstream translations when available.
+The settings defaults tests check both build modes and English fallback before
+the fork's CI packages the renderer.
 
 ### `BdApi.UI` settings dependency polarity
 

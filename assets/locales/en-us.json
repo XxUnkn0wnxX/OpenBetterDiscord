@@ -282,6 +282,37 @@
                     "note": "Quickly view webpack modules in developer tools"
                 }
             },
+            "debug": {
+                "name": "Debug",
+                "texttest": {
+                    "name": "Text Test",
+                    "note": "Type a sample value into the text field."
+                },
+                "slidertest": {
+                    "name": "Slider Test",
+                    "note": "Move the slider or select a marker to test the step size."
+                },
+                "radiotest": {
+                    "name": "Radio Button Test",
+                    "note": "Select an option by clicking its label or button."
+                },
+                "maxWidth": {
+                    "name": "Notification Width",
+                    "note": "Test a width between 100 and 400 pixels."
+                },
+                "keybindtest": {
+                    "name": "Keybind Test",
+                    "note": "Record a sample keyboard shortcut."
+                },
+                "colortest": {
+                    "name": "Color Picker Test",
+                    "note": "Choose a preset, pick a custom color or reset to the default."
+                },
+                "tabletest": {
+                    "name": "Table Test",
+                    "note": "Add, edit or reorder sample rows."
+                }
+            },
             "editor": {
                 "name": "Editor Options",
                 "theme": {

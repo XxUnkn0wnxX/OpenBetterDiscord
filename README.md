@@ -53,6 +53,7 @@ workflow below, not upstream installer downloads.
 | Plugin loading | Disabled plugins and libraries remain disabled; libraries receive no loading bypass. |
 | Recovery reports | Drafts supported GitHub, GitLab.com and git.slowb.ro reports with Client Info; Manual report copies details when no supported source is available. |
 | Addon settings UI | Configurable themes open on a full page with individual resets and Reset All. **Plugin Settings Location** lets you choose Full Page or Floating Modal for plugins. The Back arrow returns to the list without closing Discord Settings. |
+| [Debug controls](docs/fork-specific-changes.md#debug-controls-in-every-build) | The **Debug** section in Settings lets you test the same sample controls in development and release builds. |
 | Keyboard focus | A scoped indicator covers Open BetterDiscord controls, including the component error card. |
 | Release provenance | The rolling `develop-latest` release includes the ASAR and eight-input checksums, with branch/commit build metadata. |
 
