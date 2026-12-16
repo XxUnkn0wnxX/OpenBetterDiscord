@@ -104,6 +104,16 @@ afterEach(() => {
 });
 
 describe("PluginManager supported lifecycle", () => {
+    test("card discovery uses source until the live instance is available", () => {
+        const addon = read("Discovery", body() + "\n// getSettingsPanel");
+        expect(manager.hasSettings(addon)).toBe(true);
+        expect(counters.evaluations).toBe(0);
+        expect(manager.enableAddon(addon)).toBe(true);
+        expect(manager.hasSettings(addon)).toBe(false);
+        addon.instance!.getSettingsPanel = () => "panel";
+        expect(manager.hasSettings(addon)).toBe(true);
+    });
+
     test("keeps disabled ordinary, BDFDB and Zeres plugins metadata-only and honors load points", () => {
         const disabled = ["Ordinary.plugin.js", "0BDFDB.plugin.js", "0PluginLibrary.plugin.js"].map(filename => read(filename, body(), {filename}));
         const idle = read("Idle", body(), {runAt: "idle"});

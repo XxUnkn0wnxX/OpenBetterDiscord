@@ -12,19 +12,19 @@ const titleContext = React.createContext<(title: React.ReactNode) => void>(() =>
 class StoreFixture extends Store {}
 const manager = Object.assign(new StoreFixture(), {
     prefix: "theme",
-enabled: true,
-addonList: [] as Theme[],
+    enabled: true,
+    addonList: [] as Theme[],
     resolveAddon(id: string) {return this.addonList.find(item => item.id === id);},
     isEnabled() {return this.enabled;}
 });
 const values = new ThemeValues({
     load: () => ({}),
-save: () => {},
-write: () => {},
-release: () => {},
+    save: () => {},
+    write: () => {},
+    release: () => {},
     probe: (_theme, entries) => entries.map(([setting, value]) => value.includes("invalid.png") ? "invalid" : value === setting.initialValue ? "default" : "changed"),
     schedule: () => () => {},
-delay: 100
+    delay: 100
 });
 let location = "modal";
 let reads = 0;

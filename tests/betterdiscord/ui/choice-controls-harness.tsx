@@ -298,3 +298,31 @@ describe("choice setting controls", () => {
         expect(changes).toEqual([["Fresh"]]);
     });
 });
+
+test("API builders pass input props through the group but construct their own outer item", async () => {
+    for (const module of ["@modules/ipc", "@ui/notices", "@ui/tooltip", "@ui/modals", "@stores/settings", "@stores/notifications", "@stores/toasts", "@ui/floatingwindows", "@ui/settings/components/providertoken"]) {
+        mock.module(module, () => ({"default": {}}));
+    }
+    mock.module("@ui/errorboundary", () => ({"default": ({children}: React.PropsWithChildren) => children}));
+    const {default: UI} = await import("@api/ui");
+    const ui = new UI();
+    const color = ui.buildSettingItem({type: "color", id: "ink", name: "Ink", value: "#123", alpha: true, action: <button />} as any)!;
+    expect(color.props.action).toBeUndefined();
+    expect((color.props.children as React.ReactElement<any>).props).toMatchObject({alpha: true, defaultValue: "#123"});
+    const changes: unknown[] = [];
+    const options = [{name: "Custom", value: "custom", description: "Manual", control: <button data-control />}];
+    await render(ui.buildSettingsPanel({
+        settings: [
+            {type: "text", name: "Caption", id: "caption", value: "Before"},
+            {type: "radio", name: "Mode", id: "mode", value: "auto", options}
+        ],
+        onChange: (...args) => changes.push(args)
+    }));
+    const input = container.querySelector<HTMLInputElement>("#caption")!;
+    expect(input.value).toBe("Before");
+    expect(container.querySelector("label")?.htmlFor).toBe(input.id);
+    await act(async () => container.querySelector<HTMLButtonElement>("[data-control]")!.click());
+    expect(changes).toEqual([]);
+    await changeRange(input, "After");
+    expect(changes).toEqual([[null, "caption", "After"]]);
+});

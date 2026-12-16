@@ -147,6 +147,8 @@ const createManager = () => {
         order = 1;
         initAddon = () => true;
 
+        hasSettings() {return false;}
+
         startAddon(_idOrAddon: string | Addon) {
             void _idOrAddon;
             return true;

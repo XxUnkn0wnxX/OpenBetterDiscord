@@ -831,10 +831,12 @@ function useAddonMenu(manager: AddonManager) {
                     return;
                 }
 
-                const hasSettings = (addon as Plugin).instance && typeof ((addon as Plugin).instance.getSettingsPanel) === "function";
+                const hasSettings = addon && (manager.prefix === "theme"
+                    ? manager.hasSettings(addon)
+                    : typeof (addon as Plugin).instance?.getSettingsPanel === "function");
 
                 if (hasSettings) {
-                    AddonSettingsRoute.open(manager.prefix, addon!.id);
+                    AddonSettingsRoute.open(manager.prefix, addon.id);
                     openCategory(manager.prefix + "s");
                 }
                 else {

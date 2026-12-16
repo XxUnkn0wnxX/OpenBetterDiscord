@@ -134,10 +134,12 @@ test("manager filters registered rules before applying and forgets only after de
     const css = (name: string) => `@property --${name} { syntax: "<color>"; inherits: true; initial-value: red; name: "${name}"; }`;
     const current = {id: "real", slug: "real", name: "Real", filename: "real.theme.css", fileContent: css("accent") + css("dropped")} as Theme;
     manager.addonList.push(current);
+    expect(manager.hasSettings(current)).toBe(true);
     manager.initAddon(current);
     expect(current.properties).toHaveLength(2);
     expect(manager.startAddon(current.id)).toBe(true);
     expect(current.properties?.map(s => s.property)).toEqual(["--accent"]);
+    expect(manager.hasSettings(current)).toBe(true);
     expect(values.setValue(current, "--dropped", "blue")).toBeNull();
     expect(values.setValue(current, "--accent", "blue")).toBe("blue");
     values.flush();
@@ -147,6 +149,7 @@ test("manager filters registered rules before applying and forgets only after de
     manager.initAddon(current);
     manager.startAddon(current);
     expect(current.properties).toHaveLength(0);
+    expect(manager.hasSettings(current)).toBe(false);
     expect(values.getSaved(current.id)).toEqual({"--accent": "blue"});
     manager.stopAddon(current);
     current.fileContent = css("accent");

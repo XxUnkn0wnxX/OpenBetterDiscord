@@ -2,6 +2,7 @@ import {afterEach, beforeEach, expect, mock, test} from "bun:test";
 import React, {act} from "react";
 import {createRoot, type Root} from "react-dom/client";
 import {readFileSync} from "node:fs";
+import {themeHasSettings} from "@modules/themes/panel";
 import Store from "../../../src/betterdiscord/stores/base";
 import Events from "../../../src/betterdiscord/modules/emitter";
 import {useStateFromStores} from "../../../src/betterdiscord/ui/hooks";
@@ -65,13 +66,14 @@ class MenuManager extends Store {
     enabled = true;
     toggles = 0;
     resolveAddon(name: string) {return this.addonList.find(item => item.name === name);}
+    hasSettings(item: any) {return this.prefix === "theme" ? themeHasSettings(item) : Boolean(item.fileContent);}
     isEnabled() {return this.enabled;}
     toggleAddon() {this.toggles++;}
 }
 let container: HTMLDivElement;
 let root: Root;
 beforeEach(() => {
-    opened.length = 0; warnings.length = 0;
+    opened.length = 0; warnings.length = 0; AddonSettingsRoute.close();
     container = document.body.appendChild(document.createElement("div"));
     root = createRoot(container);
     roots.push(root);
@@ -110,6 +112,52 @@ test("Settings shift and card route to settings without evaluating panels", asyn
     await act(async () => root.render(<AddonCard addon={addon("Card")} type="plugin" enabled hasSettings onChange={() => {}} editAddon={() => {}} deleteAddon={() => {}} store={undefined as any} />));
     await act(async () => container.querySelector<HTMLButtonElement>("button[aria-label='Addons.addonSettings']")!.click());
     expect(AddonSettingsRoute.id).toBe("Card");
+});
+
+test("Shift checks live plugins, theme settings and enabled state while ordinary clicks toggle", async () => {
+    const manager = new MenuManager();
+    const item = {...addon("Menu"), fileContent: "getSettingsPanel"};
+    manager.addonList = [item];
+    function Menu() {return useAddonMenu(manager);}
+    const click = (shiftKey = true) => act(async () => {
+        container.querySelector("button")!.dispatchEvent(new MouseEvent("click", {bubbles: true, shiftKey}));
+    });
+    await act(async () => root.render(<Menu />));
+    await click();
+    expect(warnings).toEqual(["Addons.noSettings"]);
+    expect(AddonSettingsRoute.request).toBeNull();
+    manager.prefix = "theme";
+    manager.addonList = [{...item, properties: []}];
+    await act(async () => manager.emitChange());
+    await click(false);
+    expect(manager.toggles).toBe(1);
+    await click();
+    expect(warnings).toHaveLength(2);
+    expect(AddonSettingsRoute.request).toBeNull();
+    manager.addonList = [{...item, properties: [{property: "--accent"}]}];
+    manager.enabled = false;
+    await act(async () => manager.emitChange());
+    await click();
+    expect(warnings.at(-1)).toBe("Addons.isDisabled");
+    manager.enabled = true;
+    await act(async () => manager.emitChange());
+    await click();
+    expect(AddonSettingsRoute.prefix).toBe("theme");
+    expect(AddonSettingsRoute.id).toBe("Menu");
+    expect(manager.toggles).toBe(1);
+});
+
+test("theme cards disable the gear until enabled and queue the theme by ID", async () => {
+    const card = (enabled: boolean) => <AddonCard addon={addon("Night")} type="theme" enabled={enabled} hasSettings onChange={() => {}} editAddon={() => {}} deleteAddon={() => {}} store={undefined as any} />;
+    const gear = () => container.querySelector<HTMLButtonElement>("button[aria-label='Addons.addonSettings']")!;
+    await act(async () => root.render(card(false)));
+    expect(gear().disabled).toBe(true);
+    await act(async () => gear().click());
+    expect(AddonSettingsRoute.request).toBeNull();
+    await act(async () => root.render(card(true)));
+    await act(async () => gear().click());
+    expect(AddonSettingsRoute.prefix).toBe("theme");
+    expect(AddonSettingsRoute.id).toBe("Night");
 });
 
 test("legacy modal retains matching unload lifecycle", async () => {

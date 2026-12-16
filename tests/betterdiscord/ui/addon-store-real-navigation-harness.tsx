@@ -90,6 +90,7 @@ class Manager extends Store {
     state = {}; addonFolder = "/plugins";
     constructor(public prefix: "plugin" | "theme", public addonList: any[]) {super();}
     resolveAddon(name: string) {return this.addonList.find(addon => addon.name === name);}
+    hasSettings() {return false;}
     isEnabled() {return false;} toggleAddon() {} enableAllAddons() {} disableAllAddons() {}
 }
 const addon = {id: "sample", name: "Sample", author: "Author", description: "Description", version: "1.0", added: 1, modified: 1};
