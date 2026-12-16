@@ -171,9 +171,15 @@
   flex: 1 1 auto;
   flex-flow: row nowrap;
   align-items: center;
-  gap: 6px;
   min-width: 0;
   overflow: hidden;
+}
+
+.bd-select-values .bd-select-current {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
 }
 
 .bd-select-values .bd-select-option-label {

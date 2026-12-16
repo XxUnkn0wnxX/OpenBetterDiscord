@@ -91,6 +91,12 @@ of Electron version. Retire the extra selector when upstream displays the active
 both focus paths. The mounted regression on Bun 1.1.20 checks the outline after filtering,
 selection with Enter and movement back to the previous option.
 
+For multiple selections outside tables, keep the 6px gap on the element containing the
+selected labels. The upstream wrapper put the gap between the hidden sizing element and
+the current value, so Stable displayed two checked labels as a single word. The mounted
+test checks the ordered values and label spacing after the second Enter press. Retire this
+rule once upstream separates the visible labels in standalone dropdowns.
+
 Preserve radio description aliases alongside separate option controls, finite and
 disabled slider guards and stable marker keys, the translated file picker, optional text
 input ID and label action. Mounted control, group and table checks passed on Bun 1.1.20. No

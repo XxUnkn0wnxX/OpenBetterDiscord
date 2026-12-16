@@ -155,6 +155,12 @@ describe("choice setting controls", () => {
         await pressDropdownKey(search, "ArrowUp");
         expect(getComputedStyle(dawn).outlineStyle).toBe("solid");
         expect(getComputedStyle(dusk).outlineStyle).not.toBe("solid");
+        await pressDropdownKey(search, "Enter");
+        expect(changes[1]).toEqual(["Dawn", "Dusk"]);
+        const labels = container.querySelector(".bd-select-current")!;
+        expect(Array.from(labels.children, child => child.textContent)).toEqual(["Dawn", "Dusk"]);
+        expect(getComputedStyle(labels).display).toBe("flex");
+        expect(getComputedStyle(labels).gap).toBe("6px");
     });
 
     test("Dropdown follows controlled rerenders, stores default values, and emits scalar selections once", async () => {
