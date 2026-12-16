@@ -39,6 +39,11 @@ The Discord badge links to a community I support. Open
 BetterDiscord is not formally affiliated with it. This fork uses the local build
 workflow below, not upstream installer downloads.
 
+> [!NOTE]
+> **Open BetterDiscord does not support Discord’s Rust-based [Phoenix client](https://discord.com/blog/discord-patch-notes-december-14-2026).**
+> For now, we focus on maintaining older Discord builds on Electron 35.x–37.x.
+> Our pinned Stable, PTB and Canary builds all use Electron 37.6.0. This focus may change in the future.
+
 ## :sparkles: How this fork differs
 
 <details>
@@ -78,8 +83,7 @@ client runtimes, even when the development dependency uses a different Electron
 version. Use capability-based internal adaptations when a missing API is
 demonstrated, preserving upstream plugin contracts.
 
-Current pinned client targets, verified from installed application metadata on
-2026-11-08:
+We verified these pinned versions against the installed applications on 16 December 2026.
 
 | Discord branch | Discord version | Electron version |
 | --- | --- | --- |

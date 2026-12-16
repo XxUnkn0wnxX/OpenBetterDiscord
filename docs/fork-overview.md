@@ -15,7 +15,7 @@ merge decisions.
 | Area | Maintained target |
 | --- | --- |
 | macOS | Big Sur 11.7.1 and standard local Discord installations. |
-| Discord runtime | Pinned clients targeting Electron **35.x–37.x**; exact current host builds are listed in the [README](../README.md). |
+| Discord runtime | [Pinned Discord builds](../README.md) on Electron **35.x–37.x**. Discord Phoenix is currently unsupported. |
 | Build tooling | Bun **1.1.20** is a temporary older-host compatibility pin, separate from the Discord runtime target. |
 
 Open BetterDiscord adapts internal code when a supported runtime lacks a

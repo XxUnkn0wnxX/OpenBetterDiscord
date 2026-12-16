@@ -26,6 +26,29 @@ toolchain requirements.
 Integration sections retain their original evidence and revision context.
 [Documentation index](README.md) · [Project overview](../README.md)
 
+## Upstream review through 9f00f994
+
+Of the six commits in `6ba031be..9f00f994`, only the
+[updater comment correction](https://github.com/BetterDiscord/BetterDiscord/pull/2322)
+changes a source file. Core update checks stay disabled and plugin and theme
+checks stay active. The other two changes are recorded in Git history only.
+
+- [Addon Store offline requests](https://github.com/BetterDiscord/BetterDiscord/pull/2339)
+  already settle on offline startup and DNS failure in this fork. Keep the
+  shared request, cancellation, timeout, cache and stale-response checks,
+  rate limits and single reconnect listener until upstream covers them too.
+- [Phoenix detection](https://github.com/BetterDiscord/BetterDiscord/pull/2337)
+  requires `launcher_settings.toml` and `install-state/app.toml` before the
+  macOS Applications fallback. All three pinned Electron 37.6.0 installs lack
+  both files. Keep the existing injector, shared version discovery and OpenAsar
+  recovery. Revisit detection if those files become optional and discovery
+  still works on older installs. Phoenix remains unsupported.
+
+On Bun 1.1.20, 58 focused tests passed across the Store, updater, installation
+and recovery paths. A separate simulated DNS failure confirmed that the
+request settles and retries once on reconnect. These checks cover the
+existing Electron workflow. They do not establish Phoenix compatibility.
+
 ## Theme settings through 6ba031be
 
 The reviewed range `6c74a44e..6ba031be` contains 56 commits from
