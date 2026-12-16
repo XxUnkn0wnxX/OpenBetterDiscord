@@ -209,12 +209,25 @@ describe("Color setting control", () => {
         const move = () => act(async () => {area.dispatchEvent(new KeyboardEvent("keydown", {key: "ArrowDown", shiftKey: true, bubbles: true}));});
         await move();
         expect(changes).toEqual(["#ffffff", "#e6e6e6"]);
+        const dialog = container.querySelector<HTMLElement>(".bd-color-popout")!;
+        let hides = 0;
+        dialog.hidePopover = () => {hides++;};
+        hex.focus();
+        expect(document.activeElement === hex).toBe(true);
         await render(picker(true));
-        await move();
-        await chooseColor(hex, "#123456");
+        expect(dialog.querySelectorAll(".bd-color-popout-eyedropper").length).toBe(0);
+        expect(hex.isConnected).toBe(false);
+        expect(hides).toBe(1);
+        expect(face().getAttribute("aria-expanded")).toBe("false");
+        const escape = new KeyboardEvent("keydown", {key: "Escape", bubbles: true, cancelable: true});
+        document.dispatchEvent(escape);
+        expect(escape.defaultPrevented).toBe(false);
         expect(changes).toHaveLength(2);
         await render(picker(false));
-        await chooseColor(hex, "#234567");
+        expect(dialog.querySelectorAll("input").length).toBe(0);
+        const reopened = await openPicker();
+        expect(reopened.value).toBe("#e6e6e6");
+        await chooseColor(reopened, "#234567");
         expect(changes).toEqual(["#ffffff", "#e6e6e6", "#234567"]);
     });
 

@@ -1,4 +1,4 @@
-import React, {useRef, useState} from "react";
+import React, {useLayoutEffect, useRef, useState} from "react";
 import DiscordModules from "@modules/discordmodules";
 import {t} from "@common/i18n";
 import {CheckIcon, PipetteIcon} from "lucide-react";
@@ -78,6 +78,13 @@ export default function ColorPicker(props: ColorpickerProps) {
 
     useAnchorPopover(faceRef, popoutRef);
     usePopoverEscape(isOpen, faceRef, popoutRef);
+
+    // Disabling the trigger alone leaves the open fields and eyedropper keyboard-accessible.
+    useLayoutEffect(() => {
+        if (!disabled || !isOpen) return;
+        popoutRef.current?.hidePopover();
+        setIsOpen(false);
+    }, [disabled, isOpen]);
 
     return <div className={`bd-color-picker-container${disabled ? " bd-color-picker-disabled" : ""}`}>
         <div className="bd-color-picker-controls">

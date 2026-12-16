@@ -53,6 +53,7 @@ const {createSettingsTitleStore} = await import("@ui/settings/title");
 
 function makeTheme(id: string, name: string) {
     const css = `@property --enabled { syntax: "true | false"; inherits: true; initial-value: false; name: "Enabled"; group: "Options"; }
+@property --accent { syntax: "<color>"; inherits: true; initial-value: #f00; name: "Accent"; group: "Options"; }
 @property --link { syntax: "<url>"; inherits: true; initial-value: url("default.png"); name: "Background"; }`;
     const theme = {id, slug: id, name, css, properties: parseThemeSettings(css).settings} as Theme;
     Object.defineProperty(theme, "instance", {get() {throw new Error("A theme has no plugin instance");}});
@@ -106,6 +107,17 @@ test("theme pages follow IDs and publish independent Back and reset actions to r
     await act(async () => {confirmation!();});
     expect(input().checked).toBe(false);
     expect(reset().disabled).toBe(true);
+    const dialog = host.querySelector<HTMLElement>(".bd-color-popout")!;
+    await act(async () => {dialog.dispatchEvent(Object.assign(new Event("toggle"), {newState: "open"}));});
+    const opacity = dialog.querySelector<HTMLInputElement>(".bd-color-popout-opacity")!;
+    await act(async () => {
+        Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(opacity, "50");
+        opacity.dispatchEvent(new Event("input", {bubbles: true}));
+    });
+    expect(values.getSaved("one")["--accent"]).toBe("#ff000080");
+    await act(async () => reset().click());
+    await act(async () => {confirmation!();});
+    expect(opacity.value).toBe("100");
     const link = host.querySelector<HTMLInputElement>("#--link")!;
     const type = (text: string) => act(async () => {
         Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(link, text);
