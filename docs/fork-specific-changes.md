@@ -34,6 +34,8 @@ The scanner keeps quoted strings, escaped delimiters and nested rules intact. Th
 
 The theme panel and colour picker share upstream hex and HSV conversions. Short hex expands, alpha is opt-in for typed values and opaque output uses six digits. The helper tests cover invalid input, opacity boundaries and HSV round trips.
 
+Keep theme styles in `bd-themes`, followed by `bd-theme-settings` and then Custom CSS. Theme injection returns the actual style for registration checks. Document-wide ID lookup previously removed a preceding foreign node, so reuse and remove direct styles only within their layer. Retain this protection until upstream scopes these operations. The JSON store keeps separate `theme-settings`, `themes` and `addon-updater` files. Collision, ordering, returned identity and independent file checks passed.
+
 ## Upstream development through 6c74a44e
 
 The settings drawer uses the upstream 168 ms height and margin transitions with the matching expansion cleanup timer. Its callback and collapse sequence are preserved. Startup removes its one-shot connection callback on the first delivery and retains the already-connected path. A focused execution check exercised both startup paths and both drawer directions, including callback identity and style cleanup.

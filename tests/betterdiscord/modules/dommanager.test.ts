@@ -167,6 +167,13 @@ describe("DOMManager", () => {
             expect(removed).toBeNull();
         });
 
+        test("returns its own style between the theme and Custom CSS layers", () => {
+            const style = DOMManager.injectTheme(testId, testCSS);
+            expect(style).toBe(DOMManager.getElement(`#${testId}`, DOMManager.bdThemes) as HTMLStyleElement);
+            expect(DOMManager.bdThemes.nextElementSibling).toBe(DOMManager.bdThemeSettings);
+            expect(DOMManager.bdThemeSettings.nextElementSibling).toBe(DOMManager.bdCustomCSS);
+        });
+
         test("should update existing theme", () => {
             DOMManager.injectTheme(testId, testCSS);
             const newCSS = ".theme { color: red; }";
@@ -197,6 +204,24 @@ describe("DOMManager", () => {
             }
             for (const node of foreignNodes.splice(0)) node.remove();
             Object.assign(browserSettings, originalSettings);
+        });
+
+        test("theme injection, update and removal leave a preceding foreign ID alone", () => {
+            const id = "1.theme:name";
+            const foreign = foreignElement("style", id, document.head);
+            try {
+                DOMManager.removeTheme(id);
+                expect(foreign.parentNode === document.head).toBe(true);
+                const style = DOMManager.injectTheme(id, ".one {}");
+                expect(style.parentNode === DOMManager.bdThemes).toBe(true);
+                expect(DOMManager.injectTheme(id, ".two {}") === style).toBe(true);
+                expect(style.textContent).toBe(".two {}");
+                DOMManager.removeTheme(id);
+                expect(style.parentNode).toBeNull();
+                expect(foreign.parentNode === document.head).toBe(true);
+                expect(foreign.textContent).toBe("unrelated content");
+            }
+            finally {DOMManager.removeTheme(id);}
         });
 
         function foreignElement(tag: string, id: string, parent: Element = document.body) {

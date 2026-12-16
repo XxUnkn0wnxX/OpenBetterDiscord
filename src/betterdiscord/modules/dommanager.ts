@@ -30,6 +30,7 @@ export default class DOMManager {
     static get bdScripts() {return this.getElement("bd-scripts")!;}
     static get bdStyles() {return this.getElement("bd-styles")!;}
     static get bdThemes() {return this.getElement("bd-themes")!;}
+    static get bdThemeSettings() {return this.getElement("bd-theme-settings", this.bdHead)!;}
     static get bdCustomCSS() {return this.getElement("style#customcss")!;}
 
     static escapeID(id: string) {
@@ -135,17 +136,24 @@ export default class DOMManager {
         });
     }
 
+    // Theme IDs are already escaped. Only a direct style in the intended layer can own one.
+    static getThemeStyle(container: Element, id: string) {
+        for (const child of container.children) {
+            if (child.id === id && child instanceof HTMLStyleElement) return child;
+        }
+        return null;
+    }
+
     static removeTheme(id: string) {
-        id = this.escapeID(id);
-        const exists = document.getElementById(id);
-        if (exists) exists.remove();
+        this.getThemeStyle(this.bdThemes, this.escapeID(id))?.remove();
     }
 
     static injectTheme(id: string, css: string) {
         id = this.escapeID(id);
-        const style = document.getElementById(id) || this.createElement("style", {id});
+        const style = this.getThemeStyle(this.bdThemes, id) ?? this.createElement("style", {id}) as HTMLStyleElement;
         style.textContent = css;
         this.bdThemes.append(style);
+        return style;
     }
 
     static updateCustomCSS(css: string) {
@@ -249,4 +257,5 @@ document.body.append(DOMManager.createElement("bd-body"));
 DOMManager.bdHead.append(DOMManager.createElement("bd-scripts"));
 DOMManager.bdHead.append(DOMManager.createElement("bd-styles"));
 DOMManager.bdHead.append(DOMManager.createElement("bd-themes"));
+DOMManager.bdHead.append(DOMManager.createElement("bd-theme-settings"));
 DOMManager.bdHead.append(DOMManager.createElement("style", {id: "customcss"}));
