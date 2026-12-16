@@ -11,7 +11,7 @@ mock.module(import.meta.resolve("../../../src/betterdiscord/ui/settings/addonlis
 mock.module(import.meta.resolve("../../../src/betterdiscord/ui/settings/addonstore.tsx"), () => ({"default": () => <div data-store />}));
 mock.module("@stores/settings", () => ({"default": {get: () => "page"}}));
 mock.module("@ui/modals", () => ({"default": {}}));
-mock.module(import.meta.resolve("../../../src/betterdiscord/ui/settings/addonsettings.tsx"), () => ({"default": ({payload}: any) => {React.useLayoutEffect(() => {payload.opening.release();}, [payload]); return <div data-settings={payload.addon.id} />;}}));
+mock.module(import.meta.resolve("../../../src/betterdiscord/ui/settings/addonsettings.tsx"), () => ({"ThemeSettingsPage": () => null, "default": ({payload}: any) => {React.useLayoutEffect(() => {payload.opening.release();}, [payload]); return <div data-settings={payload.addon.id} />;}}));
 const {default: Page} = await import("../../../src/betterdiscord/ui/settings/addonpage");
 class Manager extends Store { constructor(public prefix: "plugin" | "theme") {super();} addonList = [{id: "one", instance: {getSettingsPanel: () => <div />}}]; isEnabled() {return true;} }
 let roots: Root[] = [];

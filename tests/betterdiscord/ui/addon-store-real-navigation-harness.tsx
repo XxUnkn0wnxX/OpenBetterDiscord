@@ -61,6 +61,7 @@ mock.module(import.meta.resolve("../../../src/betterdiscord/ui/settings/addonsto
 
 
 const {addonContext, AddonHeader} = await import("@ui/settings/addonshared");
+mock.module("@ui/settings/themesettings", () => ({"default": () => null, "ThemeResetAllButton": () => null}));
 const {default: AddonPage} = await import("@ui/settings/addonpage");
 const settingsSource = readFileSync(new URL("../../../src/betterdiscord/ui/settings.tsx", import.meta.url), "utf8");
 function compile(source: string, parameters: string[], values: unknown[]) {

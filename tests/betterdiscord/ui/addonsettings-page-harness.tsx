@@ -46,6 +46,7 @@ Object.assign(globalThis, {__legacyModalCalls: legacyModalCalls, __legacyModalEv
 let mounts = 0;
 mock.module(import.meta.resolve("../../../src/betterdiscord/ui/settings/addonlist.tsx"), () => ({"default": () => {const [query, set] = React.useState("search"); setQuery = set; React.useEffect(() => {mounts++;}, []); return <div data-list><input value={query} onChange={event => set(event.target.value)} /><div data-scroll /></div>;}}));
 mock.module(import.meta.resolve("../../../src/betterdiscord/ui/settings/addonstore.tsx"), () => ({"default": () => <div data-store />}));
+mock.module("@ui/settings/themesettings", () => ({"default": () => null, "ThemeResetAllButton": () => null}));
 const {default: AddonPage} = await import("../../../src/betterdiscord/ui/settings/addonpage");
 const {default: route} = await import("../../../src/betterdiscord/stores/addonsettings");
 const managers: Manager[] = [];

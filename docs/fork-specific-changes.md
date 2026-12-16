@@ -44,6 +44,8 @@ The upstream dropdown handles keyboard navigation, search, selection and Escape.
 
 The upstream popout replaces the native colour input. Numeric zero now yields `#000000` instead of `#0`. Preserve explicit `defaultColor` including zero, the controlled legacy reset alias and uncontrolled initial values. Retire the adapter when upstream accepts these inputs with the same precedence and disabled behavior. Alpha remains opt-in. Mounted tests cover swatches, typing, opacity, pointer and keyboard input, cancellation and disabled transitions with simulated browser events.
 
+Theme requests now take the upstream full page before any plugin instance or preference lookup. The page follows the current theme by ID, shows the stopped state on disable and returns to the list on removal. Plugin settings retain their original instance, cancellation guards, nullish-result fallback and stored `settings.addons.settingsLocation` choice. Its label is now **Plugin Settings Location**. Keep the shared Back button, compact hover and revision-owned close callback on both pages. Publish the theme reset control as an independent title child. The retained-title, page, Store and preference tests passed, including reset confirmation, edited URL drafts, replacement and stale Back callbacks. Native layout remains pending.
+
 ## Upstream development through 6c74a44e
 
 The settings drawer uses the upstream 168 ms height and margin transitions with the matching expansion cleanup timer. Its callback and collapse sequence are preserved. Startup removes its one-shot connection callback on the first delivery and retains the already-connected path. A focused execution check exercised both startup paths and both drawer directions, including callback identity and style cleanup.

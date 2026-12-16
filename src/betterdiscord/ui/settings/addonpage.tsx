@@ -1,7 +1,7 @@
 import React, {useCallback, useLayoutEffect, useRef, useState} from "react";
 import AddonStorePage from "./addonstore";
 import AddonList from "./addonlist";
-import AddonSettingsPage, {type ResolvedAddonSettings} from "./addonsettings";
+import AddonSettingsPage, {ThemeSettingsPage, type ResolvedAddonSettings} from "./addonsettings";
 import {addonContext, addonText} from "./addonshared";
 import AddonSettingsRoute from "@stores/addonsettings";
 import SettingsStore from "@stores/settings";
@@ -11,9 +11,11 @@ import {watchAddonSettingsUnload, type AddonSettingsOpening} from "@utils/addons
 import type AddonManager from "@modules/addonmanager";
 import type {Plugin} from "@modules/pluginmanager";
 
+type OpenedSettings = ResolvedAddonSettings | {themeId: string; revision: number;};
+
 export default function AddonPage(props: {title: string; store: AddonManager; onDetachedOpen?: () => void;}) {
     const [showStore, setShowStore] = useState(() => !props.store.addonList.length);
-    const [opened, setOpened] = useState<ResolvedAddonSettings | null>(null);
+    const [opened, setOpened] = useState<OpenedSettings | null>(null);
     const pending = useRef<AddonSettingsOpening | null>(null);
     const pendingStore = useStateFromStores([AddonSettingsRoute], () => AddonSettingsRoute.pendingStore === props.store.prefix);
     const request = useStateFromStores([AddonSettingsRoute], () => AddonSettingsRoute.request?.prefix === props.store.prefix ? AddonSettingsRoute.request : null);
@@ -37,11 +39,18 @@ export default function AddonPage(props: {title: string; store: AddonManager; on
     useLayoutEffect(() => {
         if (!request) return;
         pending.current?.cancel();
-        const addon = props.store.addonList.find(entry => entry.id === request.id) as Plugin | undefined;
-        if (!addon || !props.store.isEnabled(request.id)) {
+        const requested = props.store.addonList.find(entry => entry.id === request.id);
+        if (!requested || !props.store.isEnabled(request.id)) {
             AddonSettingsRoute.consumeSettings(request);
             return;
         }
+        if (request.prefix === "theme") {
+            if (!AddonSettingsRoute.consumeSettings(request) || AddonSettingsRoute.revision !== request.revision) return;
+            setOpened({themeId: request.id, revision: request.revision});
+            setShowStore(false);
+            return;
+        }
+        const addon = requested as Plugin;
         const instance = addon.instance;
         const location = SettingsStore.get<string>("settings", "addons", "settingsLocation") === "modal" ? "modal" : "page";
         let cancelled = false;
@@ -94,7 +103,7 @@ export default function AddonPage(props: {title: string; store: AddonManager; on
         setShowStore(false);
     }, [request, props.store]);
 
-    const closeOpened = useCallback((payload: ResolvedAddonSettings) => {
+    const closeOpened = useCallback((payload: OpenedSettings) => {
         setOpened(current => current === payload ? null : current);
     }, []);
 
@@ -102,7 +111,11 @@ export default function AddonPage(props: {title: string; store: AddonManager; on
 
     return (
         <addonContext.Provider value={{toggleStore, closeSettings, showingStore, ...props}}>
-            {opened ? <AddonSettingsPage key={opened.revision} payload={opened} onClose={closeCurrent} /> : showingStore ? (
+            {opened ? (
+                "themeId" in opened
+                    ? <ThemeSettingsPage key={opened.revision} themeId={opened.themeId} onClose={closeCurrent} />
+                    : <AddonSettingsPage key={opened.revision} payload={opened} onClose={closeCurrent} />
+            ) : showingStore ? (
                 <AddonStorePage key="store" {...props} type={props.store.prefix} />
             ) : <AddonList key="list" {...props} />}
         </addonContext.Provider>
