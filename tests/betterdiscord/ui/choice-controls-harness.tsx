@@ -8,6 +8,9 @@ import Slider from "@ui/settings/components/slider";
 
 // Keybind's Button imports Spinner; isolate its optional Discord module lookup.
 mock.module("@modules/discordmodules", () => ({"default": {}}));
+mock.module("electron", () => ({webUtils: {getPathForFile: (file: File) => file.name}}));
+mock.module("@common/i18n", () => ({t: (key: string) => key}));
+const {default: Filepicker} = await import("@ui/settings/components/file");
 const {default: Keybind} = await import("@ui/settings/components/keybind");
 
 Object.assign(globalThis, {IS_REACT_ACT_ENVIRONMENT: true});
@@ -77,6 +80,55 @@ async function pressKey(type: "keydown" | "keyup", key: string) {
 }
 
 describe("choice setting controls", () => {
+    test("the shared file picker uses Browse translation and preserves single selection", async () => {
+        const changes: string[] = [];
+        const picker = (disabled: boolean) => <Filepicker disabled={disabled} onChange={value => changes.push(value)} />;
+        await render(picker(false));
+        expect(container.querySelector(".bd-file-input-browse")?.textContent).toBe("Settings.browse");
+        const input = container.querySelector("input")!;
+        Object.defineProperty(input, "files", {value: [new File(["sample"], "chosen.txt")]});
+        await act(async () => {input.dispatchEvent(new Event("change", {bubbles: true}));});
+        await render(picker(true));
+        await act(async () => {input.dispatchEvent(new Event("change", {bubbles: true}));});
+        expect(input.disabled).toBe(true);
+        expect(changes).toEqual(["chosen.txt"]);
+    });
+
+    test("keyboard choice, Escape and empty option transitions release the popover", async () => {
+        const options = [{label: "One", value: 1}, {label: "Two", value: 2}];
+        const selected: number[] = [];
+        const picker = (choices = options) => <Dropdown options={choices} defaultValue={1} onChange={value => selected.push(value)} />;
+        const key = async (target: EventTarget, name: string) => {
+            const event = new KeyboardEvent("keydown", {key: name, cancelable: true, bubbles: true});
+            await act(async () => {target.dispatchEvent(event);});
+            return event.defaultPrevented;
+        };
+        await render(picker());
+        const button = container.querySelector("button")!;
+        const list = container.querySelector<HTMLElement>("[popover]")!;
+        const toggle = (newState: string) => list.dispatchEvent(Object.assign(new Event("toggle"), {newState}));
+        list.hidePopover = () => {toggle("closed");};
+        expect(await key(button, "ArrowDown")).toBe(true);
+        expect(togglePopoverCalls).toEqual([true]);
+        await act(async () => {toggle("open");});
+        expect(document.activeElement === list).toBe(true);
+        await key(list, "End");
+        expect(list.querySelector(".active")?.textContent).toBe("Two");
+        expect(list.getAttribute("aria-activedescendant")).toBe(list.querySelector(".active")!.id);
+        await key(list, "Enter");
+        expect(selected).toEqual([2]);
+        expect(togglePopoverCalls).toEqual([true, false]);
+        await act(async () => {toggle("closed"); toggle("open");});
+        list.focus();
+        expect(await key(list, "Escape")).toBe(true);
+        expect(document.activeElement === button).toBe(true);
+        await act(async () => {toggle("open");});
+        await render(picker([]));
+        expect(await key(document, "Escape")).toBe(false);
+        await render(picker());
+        expect(container.querySelector("button")?.getAttribute("aria-expanded")).toBe("false");
+    });
+
     test("Dropdown follows controlled rerenders, stores default values, and emits scalar selections once", async () => {
         const options = [
             {value: "first", label: "First"},

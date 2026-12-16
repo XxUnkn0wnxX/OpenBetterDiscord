@@ -6,6 +6,7 @@ import CheckBox, {type CheckboxProps} from "@ui/settings/components/checkbox";
 import Position from "@ui/settings/components/position";
 import Radio, {type RadioOption} from "@ui/settings/components/radio";
 import Switch, {type SwitchProps} from "@ui/settings/components/switch";
+import SettingItem from "@ui/settings/components/item";
 import Textbox from "@ui/settings/components/textbox";
 
 
@@ -72,6 +73,34 @@ describe("basic setting controls", () => {
         expect(changes).toEqual([]);
         expect(input.disabled).toBe(true);
         expect(container.firstElementChild?.classList.contains("bd-switch-disabled")).toBe(true);
+    });
+
+    test("a setting action is next to the label and the label targets the text input", async () => {
+        const field = <Textbox id="custom-value" defaultValue="kept" />;
+        await render(<SettingItem id="custom-value" name="Value" action={<button>Reset</button>}>{field}</SettingItem>);
+        const label = container.querySelector("label")!;
+        expect(label.htmlFor).toBe("custom-value");
+        expect(container.querySelector("input")!.id).toBe(label.htmlFor);
+        expect(label.nextElementSibling?.textContent).toBe("Reset");
+        expect(container.querySelector("hr")).not.toBeNull();
+        await render(<SettingItem id="custom-value" name="Value" divider={false}>{field}</SettingItem>);
+        expect(container.querySelector(".bd-setting-header > label")?.textContent).toBe("Value");
+        expect(container.querySelector("button, hr")).toBeNull();
+        expect(container.querySelector("input")!.value).toBe("kept");
+    });
+
+    test("a radio custom input stays interactive without selecting the option", async () => {
+        const changes: string[] = [];
+        const options = [{name: "Preset", value: "one"}, {name: "Other", value: "two", desc: "old", description: "current", control: <input type="text" />}];
+        await render(<Radio options={options} value="one" onChange={value => changes.push(value)} />);
+        const custom = container.querySelector<HTMLInputElement>(".bd-radio-option-control input")!;
+        expect(custom.closest("label")).toBeNull();
+        expect(container.querySelector(".bd-radio-option-label .bd-radio-description")?.textContent).toBe("current");
+        await act(async () => custom.click());
+        await enterText(custom, "typed");
+        expect(custom.value).toBe("typed");
+        expect(container.querySelector<HTMLInputElement>("input[type=radio]")!.checked).toBe(true);
+        expect(changes).toEqual([]);
     });
 
     test("Textbox follows controlled rerenders and updates an uncontrolled value once", async () => {

@@ -12,6 +12,7 @@
 }
 
 /* These fields already own a focus border or a native Discord focus ring. */
+.bd-select-options:focus-visible,
 .bd-text-input:focus-visible,
 .bd-number-input:focus-visible,
 .bd-provider-token-control input:focus-visible,
