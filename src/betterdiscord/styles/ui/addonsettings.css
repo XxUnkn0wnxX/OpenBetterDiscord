@@ -78,9 +78,10 @@
     filter: drop-shadow(0 0 4px var(--bd-brand));
 }
 
-.bd-addon-settings-back:focus-visible {
+/* Keep the ring inside the clipped header and above the generic focus rule. */
+.bd-addon-title > .bd-addon-settings-back:focus-visible {
     outline: 2px solid var(--bd-brand);
-    outline-offset: 2px;
+    outline-offset: -2px;
     opacity: 1;
 }
 

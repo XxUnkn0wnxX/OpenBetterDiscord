@@ -1,4 +1,5 @@
 import {expect, mock, test} from "bun:test";
+import {readFileSync} from "node:fs";
 import React, {act, useSyncExternalStore} from "react";
 import {createRoot} from "react-dom/client";
 import Store from "@stores/base";
@@ -78,9 +79,16 @@ test("theme pages follow IDs and publish independent Back and reset actions to r
     const open = (id: string) => act(async () => {route.open("theme", id);});
     const back = (node = headers[0]) => node.querySelector<HTMLButtonElement>(".bd-addon-settings-back")!;
     const reset = (node = headers[0]) => node.querySelector<HTMLButtonElement>("[aria-label=\"ThemeSettings.resetAll\"]")!;
+    // Match the renderer's import order, including the later generic focus rules.
+    const css = ["addonsettings", "focus"].map(name =>
+        readFileSync(new URL(`../../../src/betterdiscord/styles/ui/${name}.css`, import.meta.url), "utf8")
+    ).join("\n");
     await act(async () => {
         for (const header of roots) header.render(<Header />);
-        root.render(<titleContext.Provider value={titles.publish}><AddonPage title="Themes" store={manager as any} /></titleContext.Provider>);
+        root.render(<titleContext.Provider value={titles.publish}>
+            <style>{css}</style>
+            <AddonPage title="Themes" store={manager as any} />
+        </titleContext.Provider>);
     });
     await open("one");
     expect(route.request).toBeNull();
@@ -92,6 +100,12 @@ test("theme pages follow IDs and publish independent Back and reset actions to r
         expect(header.querySelector(".bd-addon-title-current")?.textContent).toBe("Night");
         expect(reset(header).disabled).toBe(true);
     }
+    headers[0].style.setProperty("--bd-brand", "blue");
+    back().focus();
+    const ring = getComputedStyle(back());
+    expect(ring.outlineStyle).toBe("solid");
+    expect(ring.outlineWidth).toBe("2px");
+    expect(ring.outlineOffset).toBe("-2px");
     const input = () => host.querySelector<HTMLInputElement>("#--enabled")!;
     await act(async () => input().click());
     expect(input().checked).toBe(true);

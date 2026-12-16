@@ -582,6 +582,16 @@ target stays transparent. The owned, idempotent close action returns to the
 addon list while keeping Discord Settings open. Floating and plugin-owned modals
 do not receive this control.
 
+**Adapted to support Electron 35.x–37.x.** On Stable with Electron 37.6.0,
+Enter and Space worked, but only part of the Back button's focus ring was visible
+on the Themes and Plugins pages. The later generic focus rule replaced the
+intended 2px outline with a 1px outline outside the button. Keep the shared
+header's 2px outline inside the button so it fits within the title area. This is
+a CSS cascade and layout issue. The mounted test on Bun 1.1.20 loads both
+stylesheets in renderer order and checks the computed width and offset.
+Retire the override when the shared focus style provides a complete ring on
+both pages without changing the hover target or spacing.
+
 ### Legacy settings providers without a returned panel
 
 **Adapted to support Electron 35.x–37.x.** The observed case is on Stable
