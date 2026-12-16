@@ -52,7 +52,7 @@ workflow below, not upstream installer downloads.
 | Update policy | Open BetterDiscord core checks remain dormant. Plugin and theme updates and the Addon Store remain available. |
 | Plugin loading | Disabled plugins and libraries remain disabled; libraries receive no loading bypass. |
 | Recovery reports | Drafts supported GitHub, GitLab.com and git.slowb.ro reports with Client Info; Manual report copies details when no supported source is available. |
-| Addon settings UI | Choose the upstream full-page view or a floating modal. The leading back-arrow breadcrumb returns from full-page settings to the list without closing Discord Settings. |
+| Addon settings UI | Configurable themes open on a full page with individual resets and Reset All. **Plugin Settings Location** lets you choose Full Page or Floating Modal for plugins. The Back arrow returns to the list without closing Discord Settings. |
 | Keyboard focus | A scoped indicator covers Open BetterDiscord controls, including the component error card. |
 | Release provenance | The rolling `develop-latest` release includes the ASAR and eight-input checksums, with branch/commit build metadata. |
 

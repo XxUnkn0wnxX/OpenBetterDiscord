@@ -19,7 +19,7 @@ toolchain requirements.
 | Required external-update features | [Provider tokens](#optional-provider-tokens-for-addon-updates), [identity-aware updater](#identity-aware-plugintheme-updater-stage-7b) |
 | Replaceable recovery enhancements | [Report controls and replacement criteria](#recovery-report-enhancements) |
 | macOS and OpenAsar | [Injection, recovery and handoff](#injection-recovery-and-openasar-handoff) |
-| Settings and UI | [Settings integration](#settings-integration), [Custom CSS](#custom-css), [notifications](#notification-api-and-renderer-lifecycle) |
+| Settings and UI | [Theme settings](#theme-settings-through-6ba031be), [Settings integration](#settings-integration), [Custom CSS](#custom-css), [notifications](#notification-api-and-renderer-lifecycle) |
 | Compatibility | [Runtime hardening](#runtime-compatibility-hardening), [temporary Bun pin](#temporary-bun-build-runtime-pin) |
 | Upstream maintenance | [Merge policy](#merge-policy), [source map](#source-and-commit-map), [required checks](#required-checks-after-an-overlapping-upstream-change) |
 
@@ -28,27 +28,120 @@ Integration sections retain their original evidence and revision context.
 
 ## Theme settings through 6ba031be
 
-The reviewed range is `6c74a44e..6ba031be` from [upstream PR #2324](https://github.com/BetterDiscord/BetterDiscord/pull/2324). The following changes use its final implementation.
+The reviewed range `6c74a44e..6ba031be` contains 56 commits from
+[upstream PR #2324](https://github.com/BetterDiscord/BetterDiscord/pull/2324).
+Use its final full-page design and browser-led validation. The intermediate
+theme modal, earlier parser designs and a redundant slider key change remain
+history only. The reviewed ancestry merge follows the local source commits
+and preserves their tree. The change is confined to the renderer, English
+strings, tests and documentation. It uses the existing preload bridge.
+Updater policy, injection and recovery, OpenAsar, release identifiers,
+dependencies and workflows stay unchanged.
 
-The scanner keeps quoted strings, escaped delimiters and nested rules intact. The parser selects named, inherited properties in winning source order, separates conditional or ambiguous declarations and reports warnings in file order. Keep the parser independent of browser registration. The scanner and parser suites passed on Bun 1.1.20, including ranges, palettes, duplicates and unnamed helpers.
+### Theme registration and saved values
 
-The theme panel and colour picker share upstream hex and HSV conversions. Short hex expands, alpha is opt-in for typed values and opaque output uses six digits. The helper tests cover invalid input, opacity boundaries and HSV round trips.
+The scanner keeps quoted strings, escaped delimiters and nested rules intact. The parser
+selects named, inherited properties in winning source order, separates conditional or
+ambiguous declarations and reports warnings in file order. Keep the parser independent of
+browser registration. The scanner and parser suites passed on Bun 1.1.20, including ranges,
+palettes, duplicates and unnamed helpers.
 
-Keep theme styles in `bd-themes`, followed by `bd-theme-settings` and then Custom CSS. Theme injection returns the actual style for registration checks. Document-wide ID lookup previously removed a preceding foreign node, so reuse and remove direct styles only within their layer. Retain this protection until upstream scopes these operations. The JSON store keeps separate `theme-settings`, `themes` and `addon-updater` files. Collision, ordering, returned identity and independent file checks passed.
+The theme panel and colour picker share upstream hex and HSV conversions. Short hex expands,
+alpha is opt-in for typed values and opaque output uses six digits. The helper tests cover
+invalid input, opacity boundaries and HSV round trips.
 
-ThemeManager replaces regex metadata with ordered settings and filters them against the injected stylesheet before applying saved values. Keep the shared 100 ms page and disk debounce, immediate listener reads, reset and unload flushes, reload survival and removal only after explicit deletion succeeds. Settings tags use theme start order. A foreign duplicate ID previously redirected writes or crashed the probe. Use layer-scoped styles and a private probe reference until upstream protects these paths. The missing-image diagnostic uses Open BetterDiscord branding.
+Keep theme styles in `bd-themes`, followed by `bd-theme-settings` and then Custom CSS. Theme
+injection returns the actual style for registration checks. Document-wide ID lookup
+previously removed a preceding foreign node, so reuse and remove direct styles only within
+their layer. Retain this protection until upstream scopes these operations. The JSON store
+keeps separate `theme-settings`, `themes` and `addon-updater` files. Collision, ordering,
+returned identity and independent file checks passed.
 
-Bun tests covered synthetic nested registration, rejected changes, reset, reload, deletion, failed saves, image validation and duplicate IDs. A disposable binary round trip exercised the renderer and preload filesystem adapters with simulated file selection. Two upstream limitations remain. After malformed JSON loads as empty, a subsequent successful save can sweep previously referenced copies. Stopping one of two themes sharing a copy revokes its cached Blob URL even though the file survives. A new write resolves a fresh URL. Native repaint, CSS registration and file selection still need client verification.
+ThemeManager replaces regex metadata with ordered settings and filters them against the
+injected stylesheet before applying saved values. Keep the shared 100 ms page and disk
+debounce, immediate listener reads, reset and unload flushes, reload survival and removal
+only after explicit deletion succeeds. Settings tags use theme start order. A foreign
+duplicate ID previously redirected writes or crashed the probe. Use layer-scoped styles and
+a private probe reference until upstream protects these paths. The missing-image diagnostic
+uses Open BetterDiscord branding.
 
-The upstream dropdown handles keyboard navigation, search, selection and Escape. Keep the fork’s dynamic anchor attachment. Removing all choices from an open list left its Escape listener active and consumed the next Escape in Settings. Clear open state, query and active option when the list disappears. Retire this correction when upstream closes removed lists. The later fork focus stylesheet defers to the active-option outline to avoid outlining the list too. Preserve radio description aliases alongside separate option controls, finite and disabled slider guards and stable marker keys, the translated file picker, optional text input ID and label action. Mounted control, group and table checks passed on Bun 1.1.20. No new stylelint findings relative to the corresponding upstream or fork files.
+Bun tests covered synthetic nested registration, rejected changes, reset, reload, deletion,
+failed saves, image validation and duplicate IDs. A disposable binary round trip exercised
+the renderer and preload filesystem adapters with simulated file selection. Two upstream
+limitations remain. After malformed JSON loads as empty, a subsequent successful save can
+sweep previously referenced copies. Stopping one of two themes sharing a copy revokes its
+cached Blob URL even though the file survives. A new write resolves a fresh URL. Native
+repaint, CSS registration and file selection still need client verification.
 
-The upstream popout replaces the native colour input. Numeric zero now yields `#000000` instead of `#0`. Preserve explicit `defaultColor` including zero, the controlled legacy reset alias and uncontrolled initial values. Retire the adapter when upstream accepts these inputs with the same precedence and disabled behavior. Alpha remains opt-in. Mounted tests cover swatches, typing, opacity, pointer and keyboard input, cancellation and disabled transitions with simulated browser events.
+### Controls and settings navigation
 
-Theme requests now take the upstream full page before any plugin instance or preference lookup. The page follows the current theme by ID, shows the stopped state on disable and returns to the list on removal. Plugin settings retain their original instance, cancellation guards, nullish-result fallback and stored `settings.addons.settingsLocation` choice. Its label is now **Plugin Settings Location**. Keep the shared Back button, compact hover and revision-owned close callback on both pages. Publish the theme reset control as an independent title child. The retained-title, page, Store and preference tests passed, including reset confirmation, edited URL drafts, replacement and stale Back callbacks. Native layout remains pending.
+The upstream dropdown handles keyboard navigation, search, selection and Escape. Keep the
+fork’s dynamic anchor attachment. Removing all choices from an open list left its Escape
+listener active and consumed the next Escape in Settings. Clear open state, query and active
+option when the list disappears. Retire this correction when upstream closes removed lists.
+The later fork focus stylesheet defers to the active-option outline to avoid outlining the
+list too. Preserve radio description aliases alongside separate option controls, finite and
+disabled slider guards and stable marker keys, the translated file picker, optional text
+input ID and label action. Mounted control, group and table checks passed on Bun 1.1.20. No
+new stylelint findings relative to the corresponding upstream or fork files.
 
-The addon list delegates card discovery to the managers. Keep upstream theme detection for the list, Shift-menu and `Themes.openSettings`, including source discovery before evaluation and an authoritative empty settings array after filtering. Plugin source can identify a card, but a saved enabled flag plus source cannot supply a panel. Preserve the callable-instance check in the menu and `Plugins.openSettings` until upstream distinguishes discovery from opening. Queue the route before navigation and preserve ordinary toggles and Store shortcuts. Focused API, card, menu, Store, lazy lifecycle, state and builder checks passed. A strict generated-type consumer covered static and bound APIs, ordered theme metadata, all four optional component inputs and builder limitations. Native consumers remain unverified.
+The upstream popout replaces the native colour input. Numeric zero now yields `#000000`
+instead of `#0`. Preserve explicit `defaultColor` including zero, the controlled legacy
+reset alias and uncontrolled initial values. Retire the adapter when upstream accepts these
+inputs with the same precedence and disabled behavior. Alpha remains opt-in. Mounted tests
+cover swatches, typing, opacity, pointer and keyboard input, cancellation and disabled
+transitions with simulated browser events.
 
-Disabling an open colour picker previously left its focused hex input and screen picker available to keyboard users. Keep the popover closed on a local or provider disable until upstream handles this transition. A mounted regression reproduced the active eyedropper button and now verifies field removal, Escape release and a fresh opening with the last accepted value. The theme panel test also changes opacity and resets the colour from the header.
+Theme requests now take the upstream full page before any plugin instance or preference
+lookup. The page follows the current theme by ID, shows the stopped state on disable and
+returns to the list on removal. Plugin settings retain their original instance, cancellation
+guards, nullish-result fallback and stored `settings.addons.settingsLocation` choice. Its
+label is now **Plugin Settings Location**. Keep the shared Back button, compact hover and
+revision-owned close callback on both pages. Publish the theme reset control as an
+independent title child. The retained-title, page, Store and preference tests passed,
+including reset confirmation, edited URL drafts, replacement and stale Back callbacks.
+Native layout remains pending.
+
+The addon list delegates card discovery to the managers. Keep upstream theme detection for
+the list, Shift-menu and `Themes.openSettings`, including source discovery before evaluation
+and an authoritative empty settings array after filtering. Plugin source can identify a
+card, but a saved enabled flag plus source cannot supply a panel. Preserve the
+callable-instance check in the menu and `Plugins.openSettings` until upstream distinguishes
+discovery from opening. Queue the route before navigation and preserve ordinary toggles and
+Store shortcuts. Focused API, card, menu, Store, lazy lifecycle, state and builder checks
+passed. A strict generated-type consumer covered static and bound APIs, ordered theme
+metadata, all four optional component inputs and builder limitations. Native consumers
+remain unverified.
+
+Disabling an open colour picker previously left its focused hex input and screen picker
+available to keyboard users. Keep the popover closed on a local or provider disable until
+upstream handles this transition. A mounted regression reproduced the active eyedropper
+button and now verifies field removal, Escape release and a fresh opening with the last
+accepted value. The theme panel test also changes opacity and resets the colour from the
+header.
+
+### Compatibility and verification
+
+**Adapted to support Electron 35.x–37.x.** The fork keeps explicit context
+providers and the plugin contracts above. The ownership, keyboard and reset
+corrections address reproduced component behavior across versions. None
+requires a new Electron version check. Revisit the retained guards when
+upstream covers those cases. Comparing all 29 changed renderer TypeScript
+and TSX files with esbuild 0.24.2 gave identical output and no warnings for
+the Chromium 134 and ESNext targets. This comparison checks syntax only.
+
+Bun 1.1.20 on Big Sur passed 882 tests with 24 existing native Intl skips.
+TypeScript and ESLint passed over project code. The seven changed stylesheets
+introduced no findings relative to the corresponding upstream and fork files.
+Three upstream stylesheets still have 148 stylelint findings, including 96
+errors. The generated declarations and [plugin examples](plugin-api-notes.md#addon-settings-navigation)
+passed strict type and simulated consumer checks respectively.
+
+Native checks remain open for stylesheet registration, computed values and
+cascade, image selection and persistence, the popover, header interaction,
+Discord React exports and plugin consumers. No native Electron version is
+certified by these tests. Keep the existing release-specific plugin modal,
+return-focus and API checks open after dev testing.
 
 ## Upstream development through 6c74a44e
 
@@ -436,11 +529,11 @@ establish a native pass. See [Plugin API notes](plugin-api-notes.md#addon-settin
 
 ### Addon settings location
 
-The Addon Settings Location dropdown in Open BetterDiscord Settings offers
+The **Plugin Settings Location** dropdown in Open BetterDiscord Settings offers
 **Full Page** (the upstream default) and **Floating Modal**. The normal settings
 store supplies defaults, persistence, validation and localized option labels.
-The choice is captured when a settings request opens and applies to the next
-opening; changing it does not rebuild or move an already-open plugin panel.
+The next plugin request uses the saved choice. Changing it leaves the current
+panel in place. Themes always use the [full page](#theme-settings-through-6ba031be).
 
 Both modes call the same standard provider once with its original receiver.
 The shared route resolves the provider after the current view commits and before
@@ -455,7 +548,7 @@ open their own windows retain control of those windows; this preference chooses
 the OBD wrapper rather than intercepting arbitrary plugin UI. Preserve this
 explicit user display preference in future adaptations.
 
-Each opening captures its addon and instance, with enabled-state, matching-unload
+Each plugin opening captures its addon and instance, with enabled-state, matching-unload
 and route-intent guards installed before evaluation. Consuming a request does not
 erase its identity; a newer request, even for the same addon, invalidates only
 pending work. Temporary guards remain until the destination installs its normal
@@ -464,7 +557,7 @@ callback cannot close a newer page, and an existing page can remain behind a new
 modal after its own ownership handoff completes.
 
 The full-page title row starts with a back arrow on the category breadcrumb,
-giving the layout `‹ Plugins › PluginName`. The leading breadcrumb is a real
+giving the layout `‹ Plugins › PluginName` or `‹ Themes › ThemeName`. The leading breadcrumb is a real
 button with a localized Back accessibility label and keyboard-focus outline.
 Its text inherits the header typography; the arrows retain the accent hover
 treatment. The hover background fits the padded label while the larger click

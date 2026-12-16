@@ -4,7 +4,7 @@ Optional APIs that can simplify plugin code, documented separately from the
 fork's implementation contracts. Availability below is verified against this
 checkout, not inferred from a version number.
 
-[Multi-source mapping](#multi-source-mapping) · [KeyboardShortcut and ErrorBoundary](#keyboardshortcut-and-errorboundary) · [Component rerendering](#bdapireactutilsrerendercomponent) · [Addon settings](#addon-settings-navigation) · [Tables and dropdowns](#table-settings-and-dropdown-inputs) · [Typed `getById`](#typed-bdapiwebpackgetbyid) · [`byDestructure`](#bdapiwebpackfiltersbydestructure) · [`loadEntry`](#bdapiutilsloadentry) · [Maintaining these notes](#keeping-these-notes-current)
+[Multi-source mapping](#multi-source-mapping) · [KeyboardShortcut and ErrorBoundary](#keyboardshortcut-and-errorboundary) · [Component rerendering](#bdapireactutilsrerendercomponent) · [Addon settings](#addon-settings-navigation) · [Settings controls](#settings-controls) · [Tables and dropdowns](#table-settings-and-dropdown-inputs) · [Typed `getById`](#typed-bdapiwebpackgetbyid) · [`byDestructure`](#bdapiwebpackfiltersbydestructure) · [`loadEntry`](#bdapiutilsloadentry) · [Maintaining these notes](#keeping-these-notes-current)
 
 | API | Availability in this checkout | What it is for |
 | --- | --- | --- |
@@ -13,7 +13,10 @@ checkout, not inferred from a version number.
 | `BdApi.Webpack.getById<T>()` | Generic typing adopted from upstream 1.14.4; the existing runtime method is unchanged. | Describe the expected result of an ID lookup in TypeScript. |
 | `BdApi.Components.TableInput` and `buildSettingsPanel` table settings | Added on `develop` during the 1.14.6 adaptation. Focused source tests pass; native audit is pending after the final release build. | Edit an array of row objects with typed columns and row operations. |
 | `BdApi.Components.DropdownInput` search and multiple modes | Adopted with 1.14.6 table support; existing single-value mode remains supported. Native positioning and interaction checks are pending. | Filter choices and select multiple values. |
-| `BdApi.Plugins.openSettings` / `BdApi.Themes.openSettings` | Added during the 1.14.6 full-page settings adaptation. Focused source checks cover enabled-state and routing; native audit is pending. | Navigate to an enabled addon's existing settings panel. |
+| `BdApi.Themes.openSettings` | Extended through `6ba031be`. ID and filename routing passed locally. Native navigation pending. | Open an enabled theme's full settings page. |
+| `BdApi.Plugins.openSettings` | Same signature and live provider requirement. Local provider and routing checks passed. Native interaction pending. | Open plugin settings in the user's preferred location. |
+| `BdApi.Themes.get` and `getAll` | Ordered `properties` array in source and generated types. Native registration and plugin inspection pending. | Inspect settings metadata in source order. |
+| `ColorInput.alpha`, `RadioInput` option `control`, `SettingItem.action`, `TextInput.id` | Optional direct component inputs through `6ba031be`. Local rendering and strict type checks passed. Each still needs a native consumer check. | Add opacity, custom option controls, label actions and accessible input labels. |
 | `BdApi.ReactUtils.rerenderComponent` | Adopted from upstream 1.14.6. The API and private scheduler discovery are present; real-client scheduler discovery and a harmless render consumer still require the final native audit. | Apply a component patch or unpatch to matching mounted fibers. |
 | [Multi-source mapping](#multi-source-mapping) | Verified on Discord Stable with Electron 37.6.0. The audit checked write-through on plugin-owned objects and matched real Discord export and declaration owners. | Give stable names to matching properties while retaining their original owners. |
 | [KeyboardShortcut and ErrorBoundary](#keyboardshortcut-and-errorboundary) | Verified on Discord Stable with Electron 37.6.0. The audit rendered modifier labels and eight error fallback cases. Copy, Retry and keyboard focus were checked manually. | Display accessible key combinations and recover an individual React subtree after an error. |
@@ -105,41 +108,130 @@ refresh, unpatch and refresh; native success is pending.
 
 ## Addon settings navigation
 
-Use the manager's `openSettings(idOrFile)` method with an installed addon's name,
-ID or filename. Keep the method's receiver:
+Use an installed addon's ID (normally its declared name) or filename. Call the
+method on the manager so it keeps its receiver. The static API and an instance
+such as `new BdApi("MyPlugin")` share these managers. For example, connect
+each function to its own button in a plugin.
 
 ```js
-if (typeof BdApi.Plugins.openSettings === "function") {
-    const opened = BdApi.Plugins.openSettings("ExamplePlugin");
-    if (!opened) console.log("No enabled settings panel is available.");
+function openTheme() {
+    return BdApi.Themes.openSettings?.("Night.theme.css") ?? false;
+}
+
+function openPlugin() {
+    return BdApi.Plugins.openSettings?.("ExamplePlugin") ?? false;
 }
 ```
 
-It returns `true` after queuing the settings route and opening the category, or
-`false` when the addon is missing, disabled or has no callable `getSettingsPanel`
-on its current instance. Disabled and panel-less addons also show the upstream
-warning. It does not enable, start or evaluate an addon to obtain a panel. The
-same method exists on `BdApi.Themes`; themes without a settings provider return
-`false`. Panel construction happens when the page renders, so `true` does not
-guarantee that the provider later returns valid content.
+A `true` result means the request was queued before category navigation.
+Rendering can still fail later. A missing addon returns `false` silently.
+A disabled addon or one without eligible settings returns `false` with a
+warning. Neither call enables an addon or starts a plugin to look for a panel.
 
-Existing DOM, string, function and React panel results remain supported, and the
-provider retains its instance receiver. Returning a panel is preferred for the
-full-page view. The host's Addon Settings Location preference can instead choose
-the existing floating modal; it uses the same provider and applies on the next
-opening. Providers do not need to detect or implement this preference. For older providers that open their own UI and successfully
-return `null` or `undefined`, the fork uses the existing legacy modal wrapper
-instead of reporting a false missing-panel error. This fallback is based only on
-the return value; it adds no plugin-specific API or enablement exception.
-Matching unload or loss of the opened
-instance exits the page without evaluating its replacement. The fork's modal
-unload protection, controlled search/title behavior and detached-editor focus
-contracts remain internal adaptations; plugins need no alternate public API.
+**Themes** use the full page even when plugins use Floating Modal. The card,
+Shift-click menu and API use parsed settings when available, including an empty
+list after browser filtering. Before evaluation, the manager can inspect the
+theme source. A page follows the current theme by ID across reloads, shows a
+stopped message on disable and closes on removal. Back returns to Themes.
+Reset All is a separate, confirmed action.
 
-Focused fixtures cover API guards, route subscriptions, panel content and owned
-unload. The final-release audit on a supported older client must still exercise
-real Settings-menu/card/API navigation, panel interaction, unload/reload, and the
-existing search/title/editor paths. Those native checks remain pending.
+**Plugin compatibility** still requires a live, callable `getSettingsPanel`
+for the API and Shift-click. A card may discover a provider from source before
+a plugin starts. **Plugin Settings Location** selects Full Page (default) or
+Floating Modal on the next opening. Both use the original instance as receiver
+and call its provider once. DOM, string, function and React results still work.
+A successful `null` or `undefined` result uses the legacy modal wrapper for
+plugins that open their own UI. A thrown error follows the error path.
+Matching unload or loss of the opened instance closes the page without calling
+its replacement.
+
+### Reading theme metadata
+
+**Migration for plugin authors** — `theme.properties` changed from a record
+keyed by CSS property name to an optional ordered `ThemeSetting[]`. Update
+name-based lookups. The array describes named rules in winning source order.
+Parsing can precede browser registration, so a rule may disappear at startup.
+
+```js
+const theme = BdApi.Themes.get("Night.theme.css");
+const accent = Array.isArray(theme?.properties)
+    ? theme.properties.find(setting => setting.property === "--accent")
+    : undefined;
+console.log(accent?.name, accent?.initialValue);
+
+for (const entry of BdApi.Themes.getAll()) {
+    if (Array.isArray(entry?.properties)) console.log(entry.id, entry.properties.length);
+}
+```
+
+Treat this as descriptive metadata. An initial value can differ from the
+current selection. There is no public settings writer or image store API.
+Local tests exercised both getters with parsed rules, including order. A real
+plugin still needs to check filtered properties and both navigation methods
+in Discord.
+
+## Settings controls
+
+These four optional inputs are available directly on `BdApi.Components`.
+This example can be used as a plugin's settings panel. It logs the selected
+colour and keeps the other values in the panel for this opening.
+
+```js
+function ExamplePanel() {
+    const {createElement: h, useState} = BdApi.React;
+    const {ColorInput, RadioInput, SettingItem, TextInput} = BdApi.Components;
+    const [caption, setCaption] = useState("Night");
+    const id = "example-plugin-caption";
+    return h("div", null,
+        h(SettingItem, {
+            id, name: "Caption",
+            action: h("button", {type: "button", onClick: () => setCaption("Night")}, "Reset")
+        }, h(TextInput, {id, value: caption, onChange: setCaption})),
+        h(RadioInput, {
+            defaultValue: "auto",
+            options: [
+                {name: "Automatic", value: "auto"},
+                {name: "Custom", value: "custom",
+                    control: h(TextInput, {ariaLabel: "Custom name", defaultValue: ""})}
+            ]
+        }),
+        h(ColorInput, {
+            defaultValue: "#f00", defaultColor: 0, alpha: true,
+            onChange: hex => console.log("Selected colour", hex)
+        })
+    );
+}
+
+// Return this element from getSettingsPanel().
+const panel = BdApi.React.createElement(ExamplePanel);
+```
+
+| Optional input | Default and local result | Native check still needed |
+| --- | --- | --- |
+| `ColorInput.alpha` | Defaults to `false`. The popout expands `#f00` to `#ff0000`. Set opacity to 50% for `#ff000080`. Opaque picker edits use six digits. Numeric reset `0` now emits `#000000` instead of `#0`. | Check opacity, pointer capture, placement, keyboard focus and the optional eyedropper in a plugin. |
+| `RadioInput` option `control` | Omit for an ordinary option. The control sits outside the label, so editing it leaves selection alone. `description` takes precedence over the legacy `desc`. | Type into the control, then select the label separately. |
+| `SettingItem.action` | Omit for the usual label. A supplied node follows the label. Children and the default divider remain in place. | Exercise the action and the ordinary label independently. |
+| `TextInput.id` | Optional. The actual input receives this ID and a matching label can target it. Changes still supply a string. | Click the matching label and check focus and typing. |
+
+The custom colour button opens a popout. Plugins that queried the old native
+`input[type=color]` should use component props and callbacks. `defaultColor`
+sets the reset target. With a controlled `value`, the deprecated `defaultValue`
+reset alias still works when `defaultColor` is absent. With an uncontrolled
+input, `defaultValue` sets only the starting colour. Disabling an open picker
+closes it.
+
+**Builder limits** — `BdApi.UI.buildSettingItem` and `buildSettingsPanel`
+keep their existing schema. The group forwards input props, including the text
+ID. Untyped colour alpha and radio controls reached the inputs in local checks,
+but neither field is declared on the builder settings. The group constructs
+its outer item without `action`. Use the direct components above for these
+options. A strict consumer of the generated declarations verified both API
+forms, metadata, all four direct inputs and these builder restrictions.
+The example panel mounted through a plugin provider in a simulated client.
+Typing, the caption reset, radio selection isolation, 50% opacity and the
+zero reset passed. The theme example also reached the real page with the
+plugin preference set to Floating Modal. Live plugin checks on the supported
+older client and final-release validation remain open.
 
 ## Table settings and dropdown inputs
 
@@ -178,7 +270,11 @@ For a standalone control, use `BdApi.Components.TableInput` with `columns` and
 either controlled `value` or an initial `defaultValue`, plus `onChange`.
 `DropdownInput` also accepts `multiple` and `search`; single-value changes stay
 scalar, while multiple mode returns an array in option order. These are upstream
-contracts; no fork-only alternate API or plugin migration is introduced.
+contracts. Arrow keys navigate an open list, and Escape dismisses it before
+Discord Settings handles the key. When a list loses all its options it releases
+Escape. `SliderInput` keeps numeric callbacks and disabled guards while its
+markers use the new inline alignment. Check keyboard focus, marker placement
+and dynamic table choices on the native client.
 
 The fork uses explicit React context providers for its Electron 35.x–37.x
 compatibility target and preserves provider/local disabled handling. Focused
