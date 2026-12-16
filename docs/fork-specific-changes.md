@@ -70,8 +70,8 @@ failed saves, image validation and duplicate IDs. A disposable binary round trip
 the renderer and preload filesystem adapters with simulated file selection. Two upstream
 limitations remain. After malformed JSON loads as empty, a subsequent successful save can
 sweep previously referenced copies. Stopping one of two themes sharing a copy revokes its
-cached Blob URL even though the file survives. A new write resolves a fresh URL. Native
-repaint, CSS registration and file selection still need client verification.
+cached Blob URL even though the file survives. A new write resolves a fresh URL.
+Repaint in the second theme still needs native verification.
 
 ### Controls and settings navigation
 
@@ -117,7 +117,6 @@ label is now **Plugin Settings Location**. Keep the shared Back button, compact 
 revision-owned close callback on both pages. Publish the theme reset control as an
 independent title child. The retained-title, page, Store and preference tests passed,
 including reset confirmation, edited URL drafts, replacement and stale Back callbacks.
-Native layout remains pending.
 
 The addon list delegates card discovery to the managers. Keep upstream theme detection for
 the list, Shift-menu and `Themes.openSettings`, including source discovery before evaluation
@@ -127,8 +126,7 @@ callable-instance check in the menu and `Plugins.openSettings` until upstream di
 discovery from opening. Queue the route before navigation and preserve ordinary toggles and
 Store shortcuts. Focused API, card, menu, Store, lazy lifecycle, state and builder checks
 passed. A strict generated-type consumer covered static and bound APIs, ordered theme
-metadata, all four optional component inputs and builder limitations. Native consumers
-remain unverified.
+metadata, all four optional component inputs and builder limitations.
 
 Disabling an open colour picker previously left its focused hex input and screen picker
 available to keyboard users. Keep the popover closed on a local or provider disable until
@@ -154,11 +152,25 @@ Three upstream stylesheets still have 148 stylelint findings, including 96
 errors. The generated declarations and [plugin examples](plugin-api-notes.md#addon-settings-navigation)
 passed strict type and simulated consumer checks respectively.
 
-Native checks remain open for stylesheet registration, computed values and
-cascade, image selection and persistence, the popover, header interaction,
-Discord React exports and plugin consumers. No native Electron version is
-certified by these tests. Keep the existing release-specific plugin modal,
-return-focus and API checks open after dev testing.
+### Stable dev settings checks
+
+The following checks used Open BetterDiscord 1.14.6 on Discord Stable 0.0.402,
+macOS Big Sur, Electron 37.6.0 and Chromium 138.0.7204.251. A disposable plugin
+exercised the [public settings APIs](plugin-api-notes.md#addon-settings-navigation)
+alongside a theme with a live preview.
+
+| Dev revision | Observed result |
+| --- | --- |
+| `390e3759` | All seven Debug controls showed labels and notes. The plugin exercised label focus, a separate Reset action, independent radio input and colour opacity. Both theme getters agreed on all 15 ordered settings, each with a computed CSS value. |
+| `c3e95d22` | Arrow navigation and Enter worked with search focused. Hiding and restoring options, editing a table dropdown and adding and reordering rows passed. The preview reflected valid edits and flagged an invalid colour. PNG and SVG selection produced independent, byte-identical copies. Clearing the PNG removed its copy and kept the other edits. |
+| `c940a8a2` | Two selected labels had visible spacing. All 13 saved overrides and the SVG survived a renderer reload. Reset All removed the overrides and managed SVG while preserving the original. ID and filename navigation worked for both addons. Floating Modal affected only the plugin. Both headers kept their compact hover and layout. Keyboard Back worked but the ring was clipped. |
+| `5755f497` | The full focus ring appeared on both Back buttons. The new session reported the expected revision and all 15 computed properties. Neither log contained a settings error. |
+
+Full Page was restored and the disposable addons were removed. The native
+checks used one Stable client. They leave Electron 35.x–36.x, PTB, Canary,
+cross-theme image repaint, the optional eyedropper and the release-injected
+legacy modal, typing, return-focus and API checks open. Stale callbacks and
+ineligible API requests were tested in local fixtures.
 
 ## Upstream development through 6c74a44e
 
@@ -540,9 +552,9 @@ subscription tests. Both are corrected. Parent verification passes 13 tests with
 unload-watcher and detached-editor checks; isolated fixtures retain their nested
 assertions. Scoped ESLint and repository TypeScript pass, and both affected
 stylesheets have zero configured stylelint findings. The page adds no speculative
-Electron version branch. Its native layout, real panel interaction and older-client navigation
-audit remain pending after final release verification; source fixtures do not
-establish a native pass. See [Plugin API notes](plugin-api-notes.md#addon-settings-navigation).
+Electron version branch. See the later [Stable dev checks](#stable-dev-settings-checks)
+and [Plugin API notes](plugin-api-notes.md#addon-settings-navigation) for
+native coverage and remaining release checks.
 
 ### Addon settings location
 

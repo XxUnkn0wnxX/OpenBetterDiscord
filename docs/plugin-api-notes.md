@@ -11,12 +11,12 @@ checkout, not inferred from a version number.
 | `BdApi.Utils.loadEntry` | Present on `develop`; this fork includes an internal compatibility fallback for older runtimes. | Load entry modules referenced by a discovered lazy Webpack loader. |
 | `BdApi.Webpack.Filters.byDestructure` | Present on `develop` from the 1.14.3 adaptation; live audit passed on Stable with Electron 37.6.0. | Find exported functions whose source contains a matching destructuring assignment. |
 | `BdApi.Webpack.getById<T>()` | Generic typing adopted from upstream 1.14.4; the existing runtime method is unchanged. | Describe the expected result of an ID lookup in TypeScript. |
-| `BdApi.Components.TableInput` and `buildSettingsPanel` table settings | Added on `develop` during the 1.14.6 adaptation. Focused source tests pass; native audit is pending after the final release build. | Edit an array of row objects with typed columns and row operations. |
-| `BdApi.Components.DropdownInput` search and multiple modes | Adopted with 1.14.6 table support; existing single-value mode remains supported. Native positioning and interaction checks are pending. | Filter choices and select multiple values. |
-| `BdApi.Themes.openSettings` | Extended through `6ba031be`. ID and filename routing passed locally. Native navigation pending. | Open an enabled theme's full settings page. |
-| `BdApi.Plugins.openSettings` | Same signature and live provider requirement. Local provider and routing checks passed. Native interaction pending. | Open plugin settings in the user's preferred location. |
-| `BdApi.Themes.get` and `getAll` | Ordered `properties` array in source and generated types. Native registration and plugin inspection pending. | Inspect settings metadata in source order. |
-| `ColorInput.alpha`, `RadioInput` option `control`, `SettingItem.action`, `TextInput.id` | Optional direct component inputs through `6ba031be`. Local rendering and strict type checks passed. Each still needs a native consumer check. | Add opacity, custom option controls, label actions and accessible input labels. |
+| `BdApi.Components.TableInput` and `buildSettingsPanel` table settings | Available since the 1.14.6 adaptation. Direct table editing passed on Stable dev. Builder coverage is local. | Edit an array of row objects with typed columns and row operations. |
+| `BdApi.Components.DropdownInput` search and multiple modes | Stable dev passed keyboard search, multi-select and single-value table selection. | Filter choices and select multiple values. |
+| `BdApi.Themes.openSettings` | Extended through `6ba031be`. ID and filename routing passed on Stable dev. | Open an enabled theme's full settings page. |
+| `BdApi.Plugins.openSettings` | Same signature and live provider requirement. Both routes and both settings locations passed on Stable dev. | Open plugin settings in the user's preferred location. |
+| `BdApi.Themes.get` and `getAll` | The ordered `properties` array matched across both getters on Stable dev and is reflected in generated types. | Inspect settings metadata in source order. |
+| `ColorInput.alpha`, `RadioInput` option `control`, `SettingItem.action`, `TextInput.id` | All four optional direct inputs passed strict type checks and a [Stable dev plugin test](#settings-controls). | Add opacity, custom option controls, label actions and accessible input labels. |
 | `BdApi.ReactUtils.rerenderComponent` | Adopted from upstream 1.14.6. The API and private scheduler discovery are present; real-client scheduler discovery and a harmless render consumer still require the final native audit. | Apply a component patch or unpatch to matching mounted fibers. |
 | [Multi-source mapping](#multi-source-mapping) | Verified on Discord Stable with Electron 37.6.0. The audit checked write-through on plugin-owned objects and matched real Discord export and declaration owners. | Give stable names to matching properties while retaining their original owners. |
 | [KeyboardShortcut and ErrorBoundary](#keyboardshortcut-and-errorboundary) | Verified on Discord Stable with Electron 37.6.0. The audit rendered modifier labels and eight error fallback cases. Copy, Retry and keyboard focus were checked manually. | Display accessible key combinations and recover an individual React subtree after an error. |
@@ -145,6 +145,13 @@ plugins that open their own UI. A thrown error follows the error path.
 Matching unload or loss of the opened instance closes the page without calling
 its replacement.
 
+**Stable dev checks.** A test plugin opened both addons by ID and filename on
+Discord Stable 0.0.402 with Electron 37.6.0. Each request returned `true` and
+the expected panel appeared. Floating Modal applied only to plugins. Keyboard
+Back returned to the corresponding list and kept Discord Settings open.
+Missing, disabled and ineligible addons, stale callbacks and nullish providers
+were checked in local fixtures. See the [tested revisions and limits](fork-specific-changes.md#stable-dev-settings-checks).
+
 ### Reading theme metadata
 
 **Migration for plugin authors** — `theme.properties` changed from a record
@@ -166,9 +173,9 @@ for (const entry of BdApi.Themes.getAll()) {
 
 Treat this as descriptive metadata. An initial value can differ from the
 current selection. There is no public settings writer or image store API.
-Local tests exercised both getters with parsed rules, including order. A real
-plugin still needs to check filtered properties and both navigation methods
-in Discord.
+On Stable dev, the plugin found the same theme by ID, filename and list lookup.
+All 15 sample settings appeared in source order and had computed CSS values.
+Filtering of rejected declarations has local fixture coverage.
 
 ## Settings controls
 
@@ -206,12 +213,12 @@ function ExamplePanel() {
 const panel = BdApi.React.createElement(ExamplePanel);
 ```
 
-| Optional input | Default and local result | Native check still needed |
+| Optional input | Default and local result | Stable dev plugin result |
 | --- | --- | --- |
-| `ColorInput.alpha` | Defaults to `false`. The popout expands `#f00` to `#ff0000`. Set opacity to 50% for `#ff000080`. Opaque picker edits use six digits. Numeric reset `0` now emits `#000000` instead of `#0`. | Check opacity, pointer capture, placement, keyboard focus and the optional eyedropper in a plugin. |
-| `RadioInput` option `control` | Omit for an ordinary option. The control sits outside the label, so editing it leaves selection alone. `description` takes precedence over the legacy `desc`. | Type into the control, then select the label separately. |
-| `SettingItem.action` | Omit for the usual label. A supplied node follows the label. Children and the default divider remain in place. | Exercise the action and the ordinary label independently. |
-| `TextInput.id` | Optional. The actual input receives this ID and a matching label can target it. Changes still supply a string. | Click the matching label and check focus and typing. |
+| `ColorInput.alpha` | Defaults to `false`. The popout expands `#f00` to `#ff0000`. Opaque picker edits use six digits. Numeric reset `0` now emits `#000000` instead of `#0`. | 50% red emitted `#ff000080`. Default restored `#000000`. |
+| `RadioInput` option `control` | Omit for an ordinary option. The control sits outside the label, so editing it leaves selection alone. `description` takes precedence over the legacy `desc`. | Typing in Custom left Automatic selected. Clicking the Custom label selected it. |
+| `SettingItem.action` | Omit for the usual label. A supplied node follows the label. Children and the default divider remain in place. | The separate Reset action restored the original caption. |
+| `TextInput.id` | Optional. The actual input receives this ID and a matching label can target it. Changes still supply a string. | Clicking the caption label focused the input. Typing delivered a string. |
 
 The custom colour button opens a popout. Plugins that queried the old native
 `input[type=color]` should use component props and callbacks. `defaultColor`
@@ -227,11 +234,9 @@ but neither field is declared on the builder settings. The group constructs
 its outer item without `action`. Use the direct components above for these
 options. A strict consumer of the generated declarations verified both API
 forms, metadata, all four direct inputs and these builder restrictions.
-The example panel mounted through a plugin provider in a simulated client.
-Typing, the caption reset, radio selection isolation, 50% opacity and the
-zero reset passed. The theme example also reached the real page with the
-plugin preference set to Floating Modal. Live plugin checks on the supported
-older client and final-release validation remain open.
+The example panel also mounted in a simulated client. The Stable dev results
+above cover direct components. The optional screen eyedropper, pointer capture
+and focus restoration still need separate native checks.
 
 ## Table settings and dropdown inputs
 
@@ -273,16 +278,18 @@ scalar, while multiple mode returns an array in option order. These are upstream
 contracts. Arrow keys navigate an open list, and Escape dismisses it before
 Discord Settings handles the key. When a list loses all its options it releases
 Escape. `SliderInput` keeps numeric callbacks and disabled guards while its
-markers use the new inline alignment. Check keyboard focus, marker placement
-and dynamic table choices on the native client.
+markers use the new inline alignment.
 
 The fork uses explicit React context providers for its Electron 35.x–37.x
 compatibility target and preserves provider/local disabled handling. Focused
 fixtures cover row operations, dependencies, callback order, multiple selection
-and options arriving after an empty list. Those fixtures do not prove native
-popover positioning, dragging or operation on every supported client. The
-final-release older-client audit remains pending; handle availability when
-supporting upstream BetterDiscord versions without these optional additions.
+and options arriving after an empty list. On Stable dev, filtering the list
+and pressing the arrow keys moved the outline while search kept focus. Enter
+selected two visibly separated labels. Hiding and restoring the choices worked.
+The test plugin also enabled a row, changed its dropdown, added a row and
+reordered it. The plugin kept those edits in memory. Persist the callback
+value yourself if edits should survive closing the panel. Release-client
+validation remains open.
 
 ## Typed `BdApi.Webpack.getById`
 
